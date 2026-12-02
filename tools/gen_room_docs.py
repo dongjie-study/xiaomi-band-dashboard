@@ -80,6 +80,10 @@ CONFUSING = [
     ("小米官方手表**直播**", "良米", "「直播」后缀"),
     ("小米**手表官方**直播间", "良米", "「手表」在前"),
     ("小米官方手表", "阳光（我司）", "无后缀"),
+    # 2026-11-27 用户强调：这三个只差大小写，归属不同（匹配按原样精确比对，不忽略大小写）
+    ("小米**AI**眼镜直播间", "阳光（我司）", "大写 AI，无「官方」"),
+    ("小米**ai**眼镜官方直播间", "阳光（我司）", "小写 ai +「官方直播间」"),
+    ("小米官方**Ai**智能眼镜", "良米", "「Ai」混排，且是「眼镜」不是「眼镜直播间」"),
 ]
 
 # 待确认归属（暂按现归属执行）
@@ -155,8 +159,14 @@ def block_key_lists():
 def block_ignored():
     lines = [GEN_HEADER, "## 忽略不入库", "",
              "| 直播间 | 处理 | 说明 |", "|--------|------|------|"]
+    # 归属我司但按业务要求不入库的间（归属事实不变，只是不统计）
+    our_ignored = {
+        "小米智能设备旗舰店直播间", "小米智能设备直播间", "小米官方智能设备直播间",
+    }
     for room in sorted(tc.IGNORED_ROOMS):
-        lines.append(f"| {room} | 忽略，不入库 | 见 `team_config.IGNORED_ROOMS` |")
+        note = ("**归属我司**，但每日占比不统计、不显示（2026-11-27 用户确认）"
+                if room in our_ignored else "见 `team_config.IGNORED_ROOMS`")
+        lines.append(f"| {room} | 忽略，不入库 | {note} |")
     return "\n".join(lines)
 
 
@@ -194,7 +204,7 @@ def render_service_md():
         "改归属请改 `team_config.py` 后重跑脚本。",
         "",
         f"共 **{len(buckets)} 个服务商 / 团队**、**{n_rooms} 个直播间**"
-        f"（含 {len(CARD_CHANNELS)} 个商品卡渠道标识），另有 **{len(tc.IGNORED_ROOMS)} 个直播间忽略不入库**。",
+        f"＋ **{len(CARD_CHANNELS)} 个商品卡渠道标识**，另有 **{len(tc.IGNORED_ROOMS)} 个直播间忽略不入库**。",
         "",
         "---",
         "",
