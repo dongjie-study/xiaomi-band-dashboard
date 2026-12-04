@@ -137,6 +137,25 @@ def generate_html(summary, december_data):
     last_date = december_data[-1]['date'] if december_data else '2026-12-01'
     today = date.today().strftime('%Y年%m月%d日')
 
+    # 口径断点：某日起已无任何良米房间回流（数据源不可见）→ 自动生成提示条
+    liangmi_gone = None
+    for d in december_data:
+        if not any(get_team(n) == '良米' for n in d.get('rooms', {})):
+            liangmi_gone = d['date']
+            break
+    caliber_note_html = ''
+    if liangmi_gone:
+        _md = '%d月%d日' % (int(liangmi_gone[5:7]), int(liangmi_gone[8:10]))
+        caliber_note_html = (
+            '  <div class="note" style="max-width:1180px;margin:18px auto 0;padding:14px 18px;'
+            'border-left:4px solid #f59e0b;background:#fffbeb;color:#92400e;border-radius:8px;'
+            'font-size:13.5px;line-height:1.7">'
+            '&#9888; <b>口径提示</b>：自 <b>' + _md + '</b> 起，良米系直播间已无数据回流（数据源不可见），'
+            '当日起的「全渠道合计」与「我方份额」只在「我司 + 机械空间 + 逐梦 + 乐畔」范围成立；'
+            '该断点之前的日期仍含良米，跨日比较请注意口径不一致。'
+            '</div>\n'
+        )
+
     # Read the July HTML template to reuse the structure
     july_html_path = os.path.join(DATA_DIR, '月度总结', '八月销量分析.html')
     if os.path.exists(july_html_path):
@@ -333,6 +352,7 @@ tr:hover .rank-num {{ transform: scale(1.06); }}
   </div>
 </div>
 
+{caliber_note_html}
 <div class="kpi-row" id="kpiRow"></div>
 
 <div class="section">
