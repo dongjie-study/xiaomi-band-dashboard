@@ -19,6 +19,9 @@ REPORTS = os.path.join(ROOT, 'reports')
 OUT = os.path.join(os.path.expanduser('~'), 'Desktop', '短视频引流诊断.xlsx')
 ROOMS = ['小米官方手环直播间', '小米官方手表', '小米数码旗舰店',
          '小米智能设备旗舰店直播间', '小米官旗手表直播间', '小米官方耳机直播间']
+# 2026-12-08：新增「小米ai眼镜官方直播间」等新间时 ROOMS 会漏 → 改为优先按当日日档的 rooms 实际名单，
+# ROOMS 只作兜底（老日期日档缺失时）。
+DATA = os.path.join(ROOT, 'data')
 SV = '短视频引流'
 FONT = '微软雅黑'
 ORANGE = 'FF6900'
@@ -35,6 +38,17 @@ HEADERS = ['日期', '直播间', '短视频观看', '观看占比', '短视频�
            '短视频GPM', '该间GPM', '点击→成交率', '曝光→观看率', '观看环比',
            '判定', '主要问题', '优化建议', '优先级']
 WIDTHS = [11, 24, 11, 9, 12, 9, 10, 9, 11, 11, 9, 10, 46, 44, 7]
+
+
+def rooms_of(day):
+    """当日实际入库的直播间名单（以日档为准，新间自动纳入；日档缺失才回落 ROOMS）。"""
+    path = os.path.join(DATA, day[:4], day + '.json')
+    try:
+        rec = json.load(open(path, encoding='utf-8'))
+    except Exception:
+        return list(ROOMS)
+    names = list((rec.get('rooms') or {}).keys())
+    return names or list(ROOMS)
 
 
 def find_sv(report):
@@ -133,7 +147,7 @@ def build_rows(day):
     if allr is None:
         print('  ! 缺少日报：%s 全店' % day)
         return rows
-    for scope in ROOMS:
+    for scope in rooms_of(day):
         rp = load_report(day, scope)
         if rp is None:
             print('  ! 缺少日报：%s %s' % (day, scope))
