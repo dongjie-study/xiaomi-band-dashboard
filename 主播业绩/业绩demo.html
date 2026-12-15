@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>多直播间业绩管理 · 周环比与排名看板</title>
-    <script src="https://registry.npmmirror.com/chart.js/4.4.0/files/dist/chart.umd.js"></script>
+    <script src="../assets/vendor/chart.js-4.4.0.umd.min.js"></script>
     <script>if(!window.Chart){document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></scr'+'ipt>')}</script>
-    <script defer src="https://registry.npmmirror.com/xlsx/0.18.5/files/dist/xlsx.full.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';document.head.appendChild(s);"></script>
+    <!-- XLSX 改为按需加载（2026-12-15）：首屏不再拉 ~880KB，点「导出」时才加载，见 ensureXLSX() -->
     <link rel="stylesheet" href="../theme.css">
     <style>
         /* 设计令牌统一在 ../theme.css，本页不再自定义 :root */
@@ -5173,7 +5173,39 @@
                 `).join('');
             }
 
-            function exportMonthlyToExcel() {
+            /* ===== XLSX 按需加载（2026-12-15）=====
+               原来首屏就拉 xlsx.full.min.js（~880KB），其实只有点「导出」才用得到。
+               现在：本地 vendor 优先 → npmmirror → sheetjs 兜底，加载完再执行原导出函数。 */
+            var __xlsxPromise = null;
+            function ensureXLSX(){
+                if (window.XLSX) return Promise.resolve(window.XLSX);
+                if (__xlsxPromise) return __xlsxPromise;
+                var urls = ['../assets/vendor/xlsx-0.18.5.full.min.js',
+                            'https://registry.npmmirror.com/xlsx/0.18.5/files/dist/xlsx.full.min.js',
+                            'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'];
+                __xlsxPromise = new Promise(function(resolve, reject){
+                    var i = 0;
+                    (function next(){
+                        if (i >= urls.length) { __xlsxPromise = null; reject(new Error('导出组件加载失败，请检查网络后重试')); return; }
+                        var sc = document.createElement('script');
+                        sc.src = urls[i++];
+                        sc.onload = function(){ if (window.XLSX) resolve(window.XLSX); else next(); };
+                        sc.onerror = next;
+                        document.head.appendChild(sc);
+                    })();
+                });
+                return __xlsxPromise;
+            }
+            function __withXlsx(fn){
+                ensureXLSX().then(fn)['catch'](function(e){ alert('导出失败：' + (e && e.message || e)); });
+            }
+            function exportMonthlyToExcel(){ __withXlsx(__exportMonthlyToExcel); }
+            function exportDetailToExcel(){ __withXlsx(__exportDetailToExcel); }
+            function exportDailyChampionsToExcel(){ __withXlsx(__exportDailyChampionsToExcel); }
+            function exportChampionRankingToExcel(){ __withXlsx(__exportChampionRankingToExcel); }
+            function exportAnchorStatsToExcel(){ __withXlsx(__exportAnchorStatsToExcel); }
+
+            function __exportMonthlyToExcel() {
                 var rows = window._monthlyExportData || [];
                 if (!rows.length) { alert('当前月份暂无数据可导出'); return; }
                 var month = document.getElementById('summaryMonthSelect').value || '月份';
@@ -5561,7 +5593,7 @@
             }
 
             // ==================== 每日明细导出 ====================
-            function exportDetailToExcel() {
+            function __exportDetailToExcel() {
                 var rows = window._detailExportData || [];
                 if (!rows.length) { alert('当前明细暂无数据可导出'); return; }
                 var roomId = window._detailExportRoomId || 'all';
@@ -5587,7 +5619,7 @@
             }
 
             // ==================== 日第一导出 ====================
-            function exportDailyChampionsToExcel() {
+            function __exportDailyChampionsToExcel() {
                 var champions = window._dailyChampionsExportData || [];
                 if (!champions.length) { alert('暂无每日各直播间第一数据可导出'); return; }
                 var data = [['日期', '直播间', '日冠军', '销售额', '是否有效']];
@@ -5602,7 +5634,7 @@
                 XLSX.writeFile(wb, '每日各直播间第一.xlsx');
             }
 
-            function exportChampionRankingToExcel() {
+            function __exportChampionRankingToExcel() {
                 var ranking = window._championRankingExportData || [];
                 if (!ranking.length) { alert('暂无累计有效日第一排名可导出'); return; }
                 var data = [['排名', '主播', '直播间', '有效日第一次数']];
@@ -5715,7 +5747,7 @@
                 }).join('');
             }
 
-            function exportAnchorStatsToExcel() {
+            function __exportAnchorStatsToExcel() {
                 const month = document.getElementById('anchorStatsMonthSelect').value;
                 const roomId = document.getElementById('anchorStatsRoomSelect').value;
                 const rows = month ? filterStatsByRoom(getAnchorMonthlyStats(month), roomId) : [];
@@ -5905,5 +5937,11 @@
     </script>
 <script src="../ux-polish.js" defer></script>
 <script src="../assistant-widget.js?v=3" defer></script>
+<!-- 慢网/离线加速：注册 Service Worker（2026-12-15）。注册失败不影响任何功能 -->
+<script>
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js')['catch'](function () {}); });
+}
+</script>
 </body>
 </html>

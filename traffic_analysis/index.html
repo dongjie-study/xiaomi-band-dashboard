@@ -31,7 +31,7 @@
 })();
 </script>
 <link rel="stylesheet" href="../theme.css">
-<script src="https://registry.npmmirror.com/echarts/5.5.0/files/dist/echarts.min.js"></script>
+<script src="../assets/vendor/echarts-5.5.0.min.js"></script>
 <script>if(!window.echarts){document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></scr'+'ipt>')}</script>
 <style>
   /* ===== 页面骨架（对齐销售分析页的 content-topbar / content-body 范式） ===== */
@@ -1770,5 +1770,11 @@ window.addEventListener('hashchange', function(){
 
 <script src="../ux-polish.js" defer></script>
 <script src="../assistant-widget.js?v=3" defer></script>
+<!-- 慢网/离线加速：注册 Service Worker（2026-12-15）。注册失败不影响任何功能 -->
+<script>
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js')['catch'](function () {}); });
+}
+</script>
 </body>
 </html>

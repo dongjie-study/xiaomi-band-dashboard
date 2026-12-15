@@ -1095,6 +1095,10 @@ var MONTH_CN = ['一','二','三','四','五','六','七','八','九','十','十
 var MODULE_MONTH_SOURCE = {
   traffic: 'traffic_analysis/data/index.json'
 };
+/* 数据索引按天破缓存（2026-12-15）：原来是 cache:'no-store'，每次打开工作台都整份重下；
+   改成「当天版本号 + 默认缓存」——当天第一次拿最新，之后走浏览器缓存/304，第二天自动换版本号。 */
+var __DAY_KEY = (function(){ var d = new Date(); return '' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); })();
+function fetchIndex(src){ return fetch(src + (src.indexOf('?') >= 0 ? '&' : '?') + '_=' + __DAY_KEY); }
 
 function cnMonthLabel(ym) {
   var m = parseInt(String(ym).substring(5, 7), 10) - 1;
@@ -1139,7 +1143,7 @@ function hydrateDynamicMonths(config) {
     (section.modules || []).forEach(function(mod) {
       var src = MODULE_MONTH_SOURCE[mod.id];
       if (!src) return;
-      fetch(src, { cache: 'no-store' })
+      fetchIndex(src)
         .then(function(r) { return r.json(); })
         .then(function(idx) {
           var months = (idx.months || []).slice().sort(function(a, b) { return a.ym < b.ym ? -1 : (a.ym > b.ym ? 1 : 0); });
@@ -1382,7 +1386,7 @@ function buildModuleMonthDates(modId, monthKey, container) {
   var src = MODULE_DATE_SOURCE[modId];
   if (!src) { container.innerHTML = '<a style="color:var(--text-muted);cursor:default">暂无数据</a>'; return; }
   container.innerHTML = '<a style="color:var(--text-muted);cursor:default">加载中…</a>';
-  fetch(src, { cache: 'no-store' })
+  fetchIndex(src)
     .then(function(r) { return r.json(); })
     .then(function(idx) {
       var dates = (idx.days || []).map(function(x) { return x.date; }).sort().reverse();
@@ -1596,5 +1600,11 @@ function collapseSalesSub() {
 })();
 </script>
 <script src="assistant-widget.js?v=3" defer></script>
+<!-- 慢网/离线加速：注册 Service Worker（2026-12-15）。注册失败不影响任何功能 -->
+<script>
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js')['catch'](function () {}); });
+}
+</script>
 </body>
 </html>

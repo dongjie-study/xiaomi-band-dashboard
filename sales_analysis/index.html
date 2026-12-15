@@ -21,7 +21,7 @@
 </script>
 <link rel="stylesheet" href="../common.css">
 <link rel="stylesheet" href="../theme.css">
-<script src="https://registry.npmmirror.com/chart.js/4.4.0/files/dist/chart.umd.js"></script>
+<script src="./chart.umd.min.js"></script>
 <script>if(!window.Chart){document.write('<scr'+'ipt src="chart.umd.min.js"></scr'+'ipt>')}</script>
 <style>
   :root {
@@ -2472,5 +2472,11 @@ function initDashboard() {
 </script>
 <script src="../ux-polish.js" defer></script>
 <script src="../assistant-widget.js?v=3" defer></script>
+<!-- 慢网/离线加速：注册 Service Worker（2026-12-15）。注册失败不影响任何功能 -->
+<script>
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js')['catch'](function () {}); });
+}
+</script>
 </body>
 </html>
