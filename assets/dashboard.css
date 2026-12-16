@@ -1,0 +1,83 @@
+/* 销售与流量页的工具栏和窄屏布局 */
+body { margin: 0; background: #f4f6f9; font-variant-numeric: tabular-nums; }
+*, *::before, *::after { box-sizing: border-box; }
+.content-topbar {
+  gap: 12px; min-height: 60px; height: auto; padding: 10px 22px;
+  flex-wrap: wrap; background: #fff; justify-content: flex-start;
+}
+.content-topbar h1 { font-size: 17px; }
+.content-topbar select { min-height: 38px; border-radius: 10px; }
+.content-topbar .back-home { white-space: nowrap; }
+#salesDay { margin-left: auto; font-size: 14px; font-weight: 600; color: #536176; }
+.content-body { padding: 18px 22px 92px; }
+.content-body :focus-visible, .content-topbar :focus-visible { outline: 2px solid #1664c0; outline-offset: 2px; }
+#kpiRow { margin-top: 0; grid-template-columns: repeat(var(--card-count,5),minmax(0,1fr)); }
+.kpi-card { text-align: left; padding: 18px; }
+.kpi-card .label { font-size: 13px; letter-spacing: 0; }
+.kpi-card .value { font-size: clamp(21px,2vw,30px); margin: 8px 0 0; }
+.kpi-card, .chart-card, .b10pro-kpi, .b10pro-hb-card, .tf-metric { min-width: 0; overflow-wrap: anywhere; }
+.table-pan, .provider-wrap { overflow-x: auto; overscroll-behavior-x: contain; }
+#roomCardsToggle { position: sticky; left: 0; }
+.room-table, .product-table, .provider-table, .b10pro-table { white-space: nowrap; overflow-wrap: normal; }
+.room-table th, .product-table th { background: #f6f8fb; font-size: 12px; }
+.room-table tbody tr:hover, .product-table tbody tr:hover { background: #fff6ee; }
+.provider-toolbar { gap: 10px; flex-wrap: wrap; }
+.provider-toggle-all { flex: none; }
+.charts-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#b10proKpis > div[style*="grid-column"] { min-width: 0; }
+.tf-metric .m-prev, .tf-status .st-time { color: #64748b; }
+@media (max-width: 1020px) {
+  #kpiRow, #summaryKpiRow { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .b10pro-kpis, .b10pro-huanbi-grid, #b10proKpis > div[style*="grid-column"],
+  .charts-row[style*="grid-template-columns"] { grid-template-columns: minmax(0,1fr) !important; }
+  .content-body { padding: 14px 14px 90px; }
+  .kpi-card { padding: 14px; }
+}
+@media (max-width: 760px) {
+  .content-topbar { padding: 9px 12px; gap: 8px; }
+  .content-topbar h1 { font-size: 14px; white-space: normal; }
+  .content-topbar .back-home { font-size: 12px; padding: 4px; }
+  .content-topbar select { flex: 1; min-width: 0; font-size: 12px; }
+  #salesDay { margin-left: 0; font-size: 13px; }
+  .sales-view .content-topbar h1 { flex: 1 0 62%; }
+  #roomSelector { flex: 1 0 54%; }
+  .traffic-view .content-topbar { display: grid; grid-template-columns: 1fr 1.15fr; }
+  .traffic-view .spacer { display: none; }
+  .traffic-view h1 { grid-area: 1/1; }
+  .traffic-view #scopeSelect { grid-area: 1/2; }
+  .traffic-view .content-topbar:has(.back-home:not([style*="none"])) #scopeSelect { grid-area: 3/1/4/3; }
+  .traffic-view .content-topbar select { width: 100%; padding-left: 26px; padding-right: 22px; }
+  .charts-row { grid-template-columns: minmax(0,1fr); }
+  .content-body { padding: 12px 10px 96px; }
+  .chart-card, .tf-card, .summary-box { padding: 14px 12px; }
+  .chart-card h2, .chart-card h3, .daily-summary-module h2, .tf-headline { font-size: 16px; }
+  .provider-hint { font-size: 12px; line-height: 1.6; }
+  .room-table :is(th,td), .product-table :is(th,td), .provider-table :is(th,td) { padding: 11px 9px; }
+  #roomCardsSection > h2::after {
+    content: "左右滑动查看"; float: right; font-size: 11px; color: #65758a; font-weight: 400;
+  }
+  .tf-grid.g4, .tf-grid.g3 { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .tf-metric { padding: 12px 10px; }
+  .tf-metric .m-value { font-size: clamp(16px,4.7vw,22px); letter-spacing: -.03em; }
+  .tf-metric .m-delta { white-space: normal; }
+  .tf-status { padding: 10px 12px; gap: 6px; }
+  .tf-sec, .tf-status, .tf-extra { flex-wrap: wrap; }
+  .tf-sec { height: auto; }
+  .tf-sec .tip { line-height: 1.5; }
+  #todayInsights > div[style*="display:grid"] { grid-template-columns: minmax(0,1fr) !important; }
+}
+@media (max-width: 610px) {
+  #kpiRow, #summaryKpiRow { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+  #kpiRow .kpi-card:last-child:nth-child(odd) { grid-column: 1/-1; display: flex; align-items: center; gap: 12px; }
+  #kpiRow .kpi-card:last-child:nth-child(odd) > * { margin: 0; }
+  .kpi-card { padding: 12px; }
+  .kpi-card .value { font-size: clamp(18px,5.3vw,24px); }
+  .kpi-card .change { font-size: 11px; }
+}
+@media (max-width: 350px) {
+  .tf-grid.g4, .tf-grid.g3 { grid-template-columns: minmax(0,1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .tf-metric, .kpi-card { transition: none; }
+}

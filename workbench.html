@@ -293,159 +293,7 @@
   }
   .overview.hidden { display: none; }
 
-  .overview h1 {
-    font-size: 1.6em;
-    font-weight: 800;
-    letter-spacing: -.025em;
-    margin-bottom: 6px;
-  }
-
-  .stats-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-    margin-bottom: 32px;
-  }
-
-  .stat-card {
-    background: var(--surface);
-    border-radius: var(--radius);
-    padding: 22px 24px;
-    border: 1px solid var(--border);
-    transition: all var(--transition);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .stat-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, transparent 40%, rgba(59,130,246,.03) 50%, transparent 60%);
-    opacity: 0;
-    transition: opacity .4s ease;
-  }
-
-  .stat-card:hover {
-    box-shadow: var(--shadow-md);
-    border-color: var(--border);
-  }
-  .stat-card:hover::after { opacity: 1; }
-
-  .stat-card .stat-label {
-    font-size: .7em;
-    color: var(--text-muted);
-    font-weight: 600;
-    letter-spacing: .05em;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-  }
-
-  .stat-card .stat-value {
-    font-size: 1.85em;
-    font-weight: 800;
-    color: var(--text);
-    line-height: 1.1;
-    letter-spacing: -.02em;
-  }
-
-  .stat-card .stat-sub {
-    font-size: .75em;
-    color: var(--text-muted);
-    margin-top: 5px;
-  }
-
-  /* 4 列：卡片窄一些，正文刚好铺满，避免右侧一大片空档 */
-  .module-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-  }
-
-  .module-card {
-    background: var(--surface);
-    border-radius: var(--radius);
-    padding: 26px 24px 22px;
-    border: 1px solid var(--border);
-    cursor: pointer;
-    transition: all var(--transition);
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .module-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
-    border-color: transparent;
-  }
-
-  /* Top gradient strip on hover */
-  .module-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 0;
-    transition: height .3s ease;
-  }
-
-  .module-card:hover::before { height: 3px; }
-
-
-  .module-card .mod-icon {
-    width: 46px; height: 46px;
-    border-radius: var(--radius-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.35em;
-    margin-bottom: 14px;
-    transition: transform var(--transition), box-shadow var(--transition);
-  }
-
-  .module-card:hover .mod-icon {
-    transform: scale(1.08);
-    box-shadow: 0 4px 12px rgba(0,0,0,.08);
-  }
-
-
-  .module-card h3 {
-    font-size: .95em;
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: 4px;
-    letter-spacing: -.01em;
-    transition: color var(--transition);
-  }
-
-
-  .module-card p {
-    font-size: .8em;
-    color: var(--text-secondary);
-    line-height: 1.55;
-    flex: 1;
-    margin-bottom: 14px;
-  }
-
-  .module-card .mod-tag {
-    font-size: .66em;
-    font-weight: 600;
-    letter-spacing: .05em;
-    text-transform: uppercase;
-    align-self: flex-start;
-    padding: 3px 10px;
-    border-radius: 12px;
-    transition: all var(--transition);
-  }
-
-
-  .module-card:hover .mod-tag {
-    filter: brightness(.97);
-    transform: translateY(-1px);
-  }
-
-  /* ===== LEI JUN QUOTE CAROUSEL ===== */
+  /* 名言轮播 */
   .quote-carousel {
     position: relative;
     animation: quoteSlideIn .6s ease-out;
@@ -693,74 +541,6 @@
     opacity: .7;
   }
 
-  /* —— 概览区节奏 —— */
-  .overview { padding: 34px 38px 48px; }
-  .overview h1 {
-    font-size: 1.7em;
-    letter-spacing: -.03em;
-    margin-bottom: 18px;
-  }
-  .stats-row { gap: 18px; margin-bottom: 30px; }
-  .stat-card {
-    border-radius: 14px;
-    border-color: #e9ebef;
-    padding: 20px 22px;
-    box-shadow: 0 1px 2px rgba(16,24,40,.03);
-    transition: transform .2s ease, box-shadow .2s ease;
-  }
-  .stat-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
-  }
-  .stat-card::after {
-    background: linear-gradient(135deg, transparent 42%, rgba(255,105,0,.05) 50%, transparent 58%);
-  }
-  .stat-card .stat-label {
-    display: flex; align-items: center; gap: 7px;
-    font-size: .7em; letter-spacing: .06em;
-  }
-  .stat-card .stat-label::before {
-    content: '';
-    width: 7px; height: 7px; border-radius: 2px;
-    background: var(--mi-orange);
-    opacity: .85;
-    flex-shrink: 0;
-  }
-  .stat-card .stat-value {
-    font-size: 2em;
-    letter-spacing: -.025em;
-  }
-  .stat-card .stat-sub { font-size: .74em; margin-top: 6px; }
-
-  /* —— 模块卡片 —— */
-  .module-grid { gap: 18px; }
-  .module-card {
-    border-radius: 14px;
-    border-color: #e9ebef;
-    padding: 26px 24px 22px;
-    box-shadow: 0 1px 2px rgba(16,24,40,.03);
-    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
-  }
-  .module-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-lg);
-    border-color: transparent;
-  }
-  .module-card .mod-icon {
-    width: 48px; height: 48px;
-    border-radius: 12px;
-    font-size: 1.4em;
-    margin-bottom: 16px;
-  }
-  .module-card h3 { font-size: .98em; margin-bottom: 6px; }
-  .module-card p { font-size: .8em; line-height: 1.6; }
-  .module-card .mod-tag {
-    font-size: .66em;
-    padding: 4px 11px;
-    border-radius: 999px;
-  }
-
-  /* —— 雷军名言卡：收敛为白底官方风 —— */
   .quote-carousel {
     background: #ffffff;
     border: 1px solid #eceef1;
@@ -824,19 +604,6 @@
   }
 
   /* ===== RESPONSIVE ===== */
-  /* 宽屏排 6 列：12 张卡正好 2 行，卡片保持窄，同时两侧不留白 */
-  @media (min-width: 1800px) {
-    .module-grid { grid-template-columns: repeat(6, 1fr); }
-  }
-  /* 卡片窄于 250px 就退到 3 列，不然正文会被挤成太多行 */
-  @media (max-width: 1360px) {
-    .module-grid { grid-template-columns: repeat(3, 1fr); }
-  }
-  @media (max-width: 900px) {
-    .module-grid { grid-template-columns: repeat(2, 1fr); }
-    .stats-row { grid-template-columns: repeat(2, 1fr); }
-  }
-
   /* 手机端：抽屉式侧栏（纯 CSS 开关，不触碰任何业务 JS） */
   @media (max-width: 700px) {
     .nav-toggle {
@@ -892,10 +659,6 @@
     .topbar { padding: 0 14px; }
     .topbar::after { display: none; }
     .overview { padding: 18px 14px 30px; }
-    .module-grid { grid-template-columns: 1fr; }
-    .stats-row { grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
-    .stat-card { padding: 16px; }
-    .stat-card .stat-value { font-size: 1.55em; }
     .quote-carousel { padding: 16px 14px 14px; }
     .iframe-panel.show {
       width: calc(100% - 16px);
@@ -905,31 +668,27 @@
     }
   }
 
-  @media (max-width: 480px) {
-    .stats-row { grid-template-columns: 1fr; }
-    .overview { padding: 16px 10px 20px; }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .live-dot, .live-dot * { animation: none !important; }
     .sidebar-nav a.active::after { animation: none !important; }
     .stat-card::after { display: none; }
   }
 </style>
+<link rel="stylesheet" href="assets/workbench.css?v=20261216">
 </head>
 <body>
 
 
 <script>localStorage.setItem('mi_band_auth_v1','1');</script>
 
-<!-- 手机端抽屉菜单开关：纯 CSS 实现，不参与任何业务逻辑 -->
+<!-- 手机端抽屉菜单 -->
 <input type="checkbox" id="navToggle" class="nav-toggle" aria-hidden="true" tabindex="-1">
 <label class="nav-scrim" for="navToggle" aria-label="关闭菜单"></label>
-<label class="nav-fab" for="navToggle" aria-label="打开菜单"></label>
+<button type="button" class="nav-fab" aria-controls="sidebarNav" aria-expanded="false" aria-label="打开菜单"></button>
 
 <!-- ===== SIDEBAR ===== -->
 <aside class="sidebar">
-  <div class="sidebar-brand" onclick="goHome()">
+  <div class="sidebar-brand" role="button" tabindex="0" aria-label="返回工作台" onclick="goHome()">
     <div class="logo">
       <img class="logo-icon" src="xiaomi-logo.png" alt="小米">
       <div class="logo-text">
@@ -951,13 +710,50 @@
 <main class="main">
   <!-- Top bar -->
   <div class="topbar">
-    <span class="breadcrumb" id="breadcrumb">首页 / <span>工作台</span></span>
+    <button type="button" class="work-home" onclick="goHome()" aria-label="返回工作台" title="返回工作台">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>
+    </button>
+    <span class="breadcrumb" aria-live="polite" id="breadcrumb">首页 / <span>工作台</span></span>
   </div>
 
   <!-- Content area -->
   <div class="content">
     <!-- Overview panel -->
     <div class="overview" id="overview">
+      <div class="overview-title">
+        <h1>直播概览</h1>
+        <time id="overviewDate"></time>
+        <button id="latestSales" type="button" hidden>销售明细 →</button>
+      </div>
+
+      <div class="stats-row" id="statsRow">
+        <div class="stat-card"><div class="stat-label">订单量</div><div class="stat-value">--</div><div class="stat-sub">加载中...</div></div>
+        <div class="stat-card"><div class="stat-label">销售额</div><div class="stat-value">--</div><div class="stat-sub">加载中...</div></div>
+        <div class="stat-card"><div class="stat-label">监控直播间</div><div class="stat-value">--</div><div class="stat-sub">加载中...</div></div>
+        <div class="stat-card"><div class="stat-label">历史天数</div><div class="stat-value">--</div><div class="stat-sub">加载中...</div></div>
+      </div>
+
+      <section class="sales-strip" hidden aria-label="近期销售趋势">
+        <div class="strip-tools">
+          <h2 id="stripHeading">销售趋势</h2>
+          <span id="stripValue"></span>
+          <div class="metric-pick">
+            <button type="button" data-field="total_orders" aria-pressed="true">订单量</button>
+            <button type="button" data-field="total_revenue" aria-pressed="false">销售额</button>
+          </div>
+        </div>
+        <div id="stripBars"></div>
+      </section>
+
+      <div class="module-tools">
+        <h2>工作模块</h2>
+        <div id="moduleFilters" aria-label="模块分类" role="group"></div>
+        <input type="search" id="moduleSearch" aria-label="搜索模块" placeholder="搜索模块或功能">
+      </div>
+      <p id="moduleMessage" role="status" hidden></p>
+      <div class="module-grid" id="moduleGrid">
+        <!-- 由 modules.json 动态渲染 -->
+      </div>
       <!-- Lei Jun Quote Carousel -->
       <div class="quote-carousel" id="quoteCarousel">
         <div class="quote-mark open">"</div>
@@ -972,26 +768,15 @@
         </div>
       </div>
 
-      <h1>概览</h1>
-
-      <div class="stats-row" id="statsRow">
-        <div class="stat-card"><div class="stat-label">今日订单</div><div class="stat-value">--</div><div class="stat-sub">加载中...</div></div>
-        <div class="stat-card"><div class="stat-label">今日销售额</div><div class="stat-value">--</div><div class="stat-sub">加载中...</div></div>
-        <div class="stat-card"><div class="stat-label">监控直播间</div><div class="stat-value">--</div><div class="stat-sub">加载中...</div></div>
-        <div class="stat-card"><div class="stat-label">历史天数</div><div class="stat-value">--</div><div class="stat-sub">加载中...</div></div>
-      </div>
-
-      <div class="module-grid" id="moduleGrid">
-        <!-- 由 modules.json 动态渲染 -->
-      </div>
     </div>
 
     <!-- Iframe panel -->
-    <iframe class="iframe-panel" id="iframePanel" src="about:blank"></iframe>
+    <iframe title="工作台模块" class="iframe-panel" id="iframePanel" src="about:blank"></iframe>
   </div>
 </main>
 
 <script src="sales_analysis/stats_data.js"></script>
+<script src="assets/workbench.js?v=20261216"></script>
 <script>
 // ============================================================
 // 模块配置 — 从 modules.json 加载，统一管理侧边栏和首页卡片
@@ -1005,13 +790,17 @@ fetch('modules.json?v=20261215b')
   .then(function(config) {
     __MODULE_CONFIG__ = config;
     renderSidebar(config);
-    renderModuleCards(config);
     buildModuleRegistry(config);
+    renderModuleCards(config);
     hydrateDynamicMonths(config);
     hydrateSalesMonths();
+    if (window.initOverview) initOverview(config);
   })
   .catch(function(e) {
     console.error('加载 modules.json 失败:', e);
+    var message = document.getElementById('moduleMessage');
+    message.hidden = false;
+    message.innerHTML = '模块加载失败，<button onclick="location.reload()">重新加载</button>';
   });
 
 // ----- 渲染侧边栏 -----
@@ -1162,9 +951,10 @@ function renderModuleCards(config) {
   config.sections.forEach(function(section) {
     section.modules.forEach(function(mod) {
       var clickHandler = mod.external ? 'openExternalModule(this)' : 'openModule(this)';
-      html += '<div class="module-card ' + mod.id + '" data-module="' + mod.id + '" data-url="' + mod.url + '" onclick="' + clickHandler + '">';
-      html += '<div class="mod-icon">' + mod.icon + '</div>';
+      html += '<div role="button" tabindex="0" class="module-card ' + mod.id + '" data-module="' + mod.id + '" data-url="' + mod.url + '" onclick="' + clickHandler + '">';
+      html += '<div class="mod-icon" aria-hidden="true">' + (window.moduleIcon ? moduleIcon(mod) : mod.icon) + '</div>';
       html += '<h3>' + mod.title + '</h3>';
+      html += '<span class="mod-arrow" aria-hidden="true">' + (mod.external ? '↗' : '→') + '</span>';
       html += '<p>' + mod.description + '</p>';
       html += '<span class="mod-tag">' + mod.tag + '</span>';
       html += '</div>';
@@ -1201,6 +991,7 @@ function getIframe() {
 }
 
 function killIframe() {
+  if (window.closeDrawer) closeDrawer();
   var iframe = getIframe();
   if (!iframe) return;
   iframe.classList.remove('show');
@@ -1257,7 +1048,8 @@ function promptPassword(moduleId, callback) {
 // ----- 打开外部模块（新标签页） -----
 function openExternalModule(el) {
   var url = el.dataset.url;
-  if (url) window.open(url, '_blank');
+  if (window.closeDrawer) closeDrawer();
+  if (url) window.open(url, '_blank', 'noopener');
 }
 
 // ----- 打开模块（iframe 加载） -----
@@ -1542,17 +1334,20 @@ function collapseSalesSub() {
 
   // Build dots
   quotes.forEach(function(_, i) {
-    var dot = document.createElement('span');
+    var dot = document.createElement('button');
+    dot.setAttribute('aria-label', '第' + (i + 1) + '条名言');
     dot.className = 'quote-dot' + (i === 0 ? ' active' : '');
     dot.addEventListener('click', function(){ goTo(i); });
     dotsEl.appendChild(dot);
   });
 
+  var fadeTimer;
   function goTo(i) {
-    if (i === current) return;
+    clearTimeout(fadeTimer);
+    if (i === current) { textEl.classList.remove('fade-out'); return; }
     // Fade out current
     textEl.classList.add('fade-out');
-    setTimeout(function() {
+    fadeTimer = setTimeout(function() {
       textEl.textContent = quotes[i].text;
       authorEl.textContent = '— ' + quotes[i].author;
       textEl.classList.remove('fade-out');
@@ -1565,38 +1360,20 @@ function collapseSalesSub() {
     resetTimer();
   }
 
-  function next() {
-    var n = (current + 1) % quotes.length;
-    // Fade out
-    textEl.classList.add('fade-out');
-    setTimeout(function() {
-      textEl.textContent = quotes[n].text;
-      authorEl.textContent = '— ' + quotes[n].author;
-      textEl.classList.remove('fade-out');
-      var dots = dotsEl.querySelectorAll('.quote-dot');
-      dots[current].classList.remove('active');
-      dots[n].classList.add('active');
-      current = n;
-    }, 250);
-    resetTimer();
-  }
-
+  var carousel = document.getElementById('quoteCarousel');
+  var reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   function resetTimer() {
     clearInterval(timer);
-    timer = setInterval(next, interval);
+    if (!reduceMotion.matches && !carousel.matches(':hover, :focus-within') && !document.hidden) {
+      timer = setInterval(function() { goTo((current + 1) % quotes.length); }, interval);
+    }
   }
-
-  // Show first quote
-  textEl.textContent = quotes[0].text;
-  authorEl.textContent = '— ' + quotes[0].author;
-
-  // Start auto-rotate
-  timer = setInterval(next, interval);
-
-  // Pause on hover
-  var carousel = document.getElementById('quoteCarousel');
-  carousel.addEventListener('mouseenter', function(){ clearInterval(timer); });
-  carousel.addEventListener('mouseleave', function(){ timer = setInterval(next, interval); });
+  ['mouseenter','mouseleave','focusin','focusout'].forEach(function(name) {
+    carousel.addEventListener(name, function(){ requestAnimationFrame(resetTimer); });
+  });
+  document.addEventListener('visibilitychange', resetTimer);
+  reduceMotion.addEventListener('change', resetTimer);
+  resetTimer();
 })();
 </script>
 <script src="assistant-widget.js?v=3" defer></script>

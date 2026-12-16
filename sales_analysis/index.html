@@ -371,8 +371,9 @@
   }
 </style>
 <link rel="stylesheet" href="../ux-polish.css">
+<link rel="stylesheet" href="../assets/dashboard.css?v=20261216">
 </head>
-<body>
+<body class="sales-view">
 <script>
 (function(){
 var K='mi_band_auth_v1';
@@ -393,7 +394,8 @@ return;
   <a href="../index.html" class="back-home" id="backHome" style="display:none;">← 返回工作台</a>
   <h1>小米手环直播间竞对分析仪表盘</h1>
   <script>if(window.top===window.self)document.getElementById('backHome').style.display='inline-flex';</script>
-  <select id="roomSelector" onchange="switchRoom(this.value)">
+  <time id="salesDay" aria-label="数据日期"></time>
+  <select aria-label="选择直播间" id="roomSelector" onchange="switchRoom(this.value)">
     <option value="__all__">全部直播间（汇总）</option>
   </select>
 </div>
@@ -404,7 +406,7 @@ return;
   <!-- 各直播间对比（仅"全部直播间"时显示） -->
   <div class="chart-card full-width" id="roomCardsSection" style="display:none;margin:16px 0;">
     <h2>各直播间对比</h2>
-    <div id="roomCards"></div>
+    <div id="roomCards" class="table-pan" tabindex="0" role="region" aria-label="直播间对比，可横向滚动"></div>
   </div>
 
   <!-- 各服务商直播间销量汇总（仅"全部直播间"时显示） -->
@@ -477,12 +479,14 @@ return;
   <div class="charts-row">
     <div class="chart-card full-width">
       <h3>产品销售明细</h3>
+      <div class="table-pan" tabindex="0" role="region" aria-label="产品销售明细，可横向滚动">
       <table class="product-table" id="productTable">
         <thead><tr>
           <th>排名</th><th>产品名称</th><th class="bar-cell">占比</th><th>订单数</th><th>销售额</th><th>均价</th>
         </tr></thead>
         <tbody></tbody>
       </table>
+      </div>
       <div id="productTableToggle" style="text-align:center;margin-top:12px;"></div>
     </div>
   </div>
@@ -919,7 +923,7 @@ function renderKPI(d, prev) {
 
   const isRoomView = currentRoom !== '__all__';
   const numCards = isRoomView ? 4 : 5;
-  container.style.gridTemplateColumns = `repeat(${numCards}, 1fr)`;
+  container.style.setProperty('--card-count', numCards);
 
   let html = `
     <div class="kpi-card${isRoomView ? '' : ''}">
@@ -2440,6 +2444,7 @@ function initDashboard() {
     if (!d) return;
     await ensureHourly(d);
     currentDate = date;
+    document.getElementById('salesDay').textContent = date;
     const idx = HISTORY.findIndex(h => h.date === date);
     const prev = idx > 0 ? HISTORY[idx - 1] : null;
     renderAll(d, prev);
