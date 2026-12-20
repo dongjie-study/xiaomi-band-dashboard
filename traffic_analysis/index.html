@@ -1759,6 +1759,8 @@ window.addEventListener('hashchange', function(){
     var all = INDEX.days.map(function(x){ return x.date; });
     var target = (hash && all.indexOf(hash) >= 0) ? hash : all[all.length - 1];
     document.getElementById('tfLoading').style.display = 'none';
+    var linkedRoom = new URLSearchParams(location.search).get('room');
+    if (linkedRoom && (INDEX.days.find(x => x.date === target).rooms || []).includes(linkedRoom)) SCOPE = linkedRoom;
     showDay(target);
   } catch (e){
     document.getElementById('tfLoading').innerHTML =

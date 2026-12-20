@@ -768,8 +768,11 @@ function renderRoomSelector(d) {
 
 function switchRoom(room) {
   currentRoom = room;
-  const d = HISTORY.find(h => h.date === currentDate);
-  if (d) { renderAll(d); renderDailySummary(); }
+  const idx = HISTORY.findIndex(h => h.date === currentDate);
+  if (idx < 0) return;
+  renderAll(HISTORY[idx], HISTORY[idx - 1]);
+  renderDailySummary();
+  renderB10proModule();
 }
 
 function formatCurrency(n) { return '¥' + Number(n).toLocaleString('zh-CN', {minimumFractionDigits: 0, maximumFractionDigits: 0}); }
@@ -1274,8 +1277,9 @@ function renderComparison() {
   document.getElementById('comparisonCharts').style.display = '';
 
   const dates = HISTORY.map(h => h.date);
-  const orders = HISTORY.map(h => getRoomData(h, currentRoom).total_orders);
-  const revenue = HISTORY.map(h => getRoomData(h, currentRoom).total_revenue / 1000);
+  const series = HISTORY.map(h => currentRoom === '__all__' ? h : h.rooms?.[currentRoom]);
+  const orders = series.map(r => r ? r.total_orders ?? r.orders : null);
+  const revenue = series.map(r => r ? (r.total_revenue ?? r.revenue) / 1000 : null);
 
   charts.comparison = new Chart(document.getElementById('chartComparison'), {
     type: 'bar',
@@ -1321,7 +1325,9 @@ function renderProductTable(d) {
 function renderAll(d, prev) {
   destroyCharts();
   const data = getRoomData(d, currentRoom);
-  const prevData = prev ? getRoomData(prev, currentRoom) : null;
+  const comparable = prev && Date.parse(d.date) - Date.parse(prev.date) === 86400000 &&
+    (currentRoom === '__all__' || prev.rooms?.[currentRoom]);
+  const prevData = comparable ? getRoomData(prev, currentRoom) : null;
   renderKPI(data, prevData);
   renderProductChart(data);
   renderHourlyCharts(data);
@@ -2107,7 +2113,7 @@ function renderB10proModule() {
 
   // Use the currently selected date's entry, not always the last day
   var selectedEntry = B10PRO_DATA.find(function(r) { return r.date === currentDate; });
-  if (!selectedEntry) { selectedEntry = B10PRO_DATA[B10PRO_DATA.length - 1]; }
+  if (!selectedEntry) { section.style.display = 'none'; return; }
   var d = selectedEntry;
   var productName = d.product || '小米手环11';
   var productShort = d.product_short || '10Pro';
@@ -2433,7 +2439,10 @@ function toggleB10proDetail() {
 
 // Init — read date from URL hash (set by root sidebar) or default to latest
 function initDashboard() {
+  let requestId = 0;
+  const overlay = document.getElementById('loadingOverlay');
   async function loadDate(date) {
+    const request = ++requestId;
     var d = HISTORY.find(h => h.date === date);
     if (!d && FULL_HISTORY_PROMISE) {
       // 该日期不在近段切片里（30 天前的旧日期）——等后台全量到位再找
@@ -2441,8 +2450,16 @@ function initDashboard() {
       if (full && full.length) { HISTORY = full; DATA = full[full.length - 1]; }
       d = HISTORY.find(h => h.date === date);
     }
-    if (!d) return;
+    if (request !== requestId) return;
+    if (!d) {
+      overlay.textContent = '所选日期暂无数据，请返回工作台选择其他日期。';
+      overlay.style.display = 'flex';
+      return;
+    }
     await ensureHourly(d);
+    if (request !== requestId) return;
+    if (currentRoom !== '__all__' && !Object.hasOwn(d.rooms || {}, currentRoom)) currentRoom = '__all__';
+    overlay.style.display = 'none';
     currentDate = date;
     document.getElementById('salesDay').textContent = date;
     const idx = HISTORY.findIndex(h => h.date === date);
@@ -2455,12 +2472,13 @@ function initDashboard() {
   }
 
   const hashDate = window.location.hash.replace('#', '');
-  loadDate(hashDate && HISTORY.some(h => h.date === hashDate) ? hashDate : DATA.date);
-
-  // Listen for hash changes (root sidebar clicks different date → iframe src hash changes)
-  window.addEventListener('hashchange', function() {
-    const h = window.location.hash.replace('#', '');
-    if (h && h !== currentDate) loadDate(h);
+  const room = new URLSearchParams(location.search).get('room');
+  if (room) currentRoom = room;
+  // 旧日期等待全量历史，缺失时保持提示，不能用最新一天替代。
+  if (hashDate && !HISTORY.some(h => h.date === hashDate)) overlay.style.display = 'flex';
+  loadDate(hashDate || DATA.date);
+  window.addEventListener('hashchange', () => {
+    loadDate(location.hash.slice(1) || DATA.date);
   });
 
   // 全量 history.json 到位后无缝换入：重建依赖完整历史的区块（趋势图 / 月度表 / 旧日期导航）
@@ -2470,7 +2488,7 @@ function initDashboard() {
       var keep = (window.location.hash.replace('#', '')) || currentDate || DATA.date;
       HISTORY = full;
       DATA = full[full.length - 1];
-      loadDate(full.some(function (h) { return h.date === keep; }) ? keep : DATA.date);
+      if (full.some(h => h.date === keep)) loadDate(keep);
     });
   }
 }

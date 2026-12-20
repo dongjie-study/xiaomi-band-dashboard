@@ -674,7 +674,8 @@
     .stat-card::after { display: none; }
   }
 </style>
-<link rel="stylesheet" href="assets/workbench.css?v=20261216">
+<link rel="stylesheet" href="assets/workbench.css?v=20261220">
+<link rel="stylesheet" href="assets/operations.css?v=20261220">
 </head>
 <body>
 
@@ -733,6 +734,34 @@
         <div class="stat-card"><div class="stat-label">历史天数</div><div class="stat-value">--</div><div class="stat-sub">加载中...</div></div>
       </div>
 
+      <section class="ops" id="ops" hidden aria-label="经营诊断">
+        <div class="ops-head"><h2>我司经营简报</h2><div id="freshness"></div></div>
+        <div id="opsKpi"></div>
+        <p id="brief"></p>
+        <div class="ops-buttons">
+          <button data-panel="compare" aria-expanded="false">区间与竞对对比</button>
+          <button data-panel="rooms" aria-expanded="false">直播间联查</button>
+          <button id="downloadOps">导出 Excel ↓</button>
+        </div>
+        <div id="compare" hidden>
+          <form id="periods">
+            <fieldset><legend>本期</legend><input type="date" required aria-label="本期开始"> 至 <input type="date" required aria-label="本期结束"></fieldset>
+            <fieldset><legend>对比期</legend><input type="date" required aria-label="对比期开始"> 至 <input type="date" required aria-label="对比期结束"></fieldset>
+            <button>对比</button>
+          </form>
+          <div id="periodResult"></div>
+        </div>
+        <div id="rooms" hidden>
+          <div class="room-pick">
+            <label>日期 <input id="roomDay" type="date"></label>
+            <select id="roomPick" aria-label="联查直播间"></select>
+            <button id="commonDay">最近同步日</button>
+          </div>
+          <div id="roomResult" aria-live="polite"></div>
+        </div>
+        <div role="status" id="opsStatus"></div>
+      </section>
+
       <section class="sales-strip" hidden aria-label="近期销售趋势">
         <div class="strip-tools">
           <h2 id="stripHeading">销售趋势</h2>
@@ -751,6 +780,7 @@
         <input type="search" id="moduleSearch" aria-label="搜索模块" placeholder="搜索模块或功能">
       </div>
       <p id="moduleMessage" role="status" hidden></p>
+      <div class="shortcuts" id="shortcuts"></div>
       <div class="module-grid" id="moduleGrid">
         <!-- 由 modules.json 动态渲染 -->
       </div>
@@ -776,7 +806,8 @@
 </main>
 
 <script src="sales_analysis/stats_data.js"></script>
-<script src="assets/workbench.js?v=20261216"></script>
+<script src="assets/workbench.js?v=20261220"></script>
+<script src="assets/operations.js?v=20261220" defer></script>
 <script>
 // ============================================================
 // 模块配置 — 从 modules.json 加载，统一管理侧边栏和首页卡片

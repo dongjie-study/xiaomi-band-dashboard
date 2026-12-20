@@ -537,11 +537,11 @@
       </h1>
       <p class="sub">
         <b>手环 · 手表 · 耳机</b> 三大品类，直播间销量追踪、主播业绩、竞对格局与节点复盘——
-        13 个数据模块，每日更新，一个工作台全部掌握。
+        每日更新，一个工作台全部掌握。
       </p>
 
       <div class="stats" aria-label="平台概览">
-        <div class="stat"><b>13<i>个</i></b><span>数据模块</span></div>
+        <div class="stat"><b><span id="moduleCount" style="font:inherit;color:inherit;letter-spacing:inherit">—</span><i>个</i></b><span>数据模块</span></div>
         <div class="stat"><b>3<i>条</i></b><span>品类线</span></div>
         <div class="stat"><b>6<i>支</i></b><span>服务团队</span></div>
         <div class="stat"><b>Daily</b><span>每日更新</span></div>
@@ -619,7 +619,7 @@
   var lines = [
     ['MI WEARABLE DATA CENTER', 'dim'],
     ['mount sales_analysis/ … <span class="ok">OK</span>', ''],
-    ['load modules.json … <span class="ok">13 modules</span>', ''],
+    ['load modules.json … <span class="ok">OK</span>', ''],
     ['link live rooms … <span class="ok">6 teams</span>', ''],
     ['category: band / watch / buds … <span class="ok">READY</span>', ''],
     ['SYSTEM READY — welcome', 'dim']
@@ -627,6 +627,10 @@
   var lineBox = document.getElementById('bootLines');
   var bar = document.getElementById('bootBar');
   var bootDone = false;
+  fetch('modules.json').then(r => r.json()).then(config => {
+    document.getElementById('moduleCount').textContent =
+      config.sections.reduce((sum, section) => sum + section.modules.length, 0);
+  }).catch(() => {});
 
   function finishBoot() {
     if (bootDone) return;
@@ -725,7 +729,7 @@
   function startCountUp() {
     if (reduce) return;
     var bs = document.querySelectorAll('.stat b');
-    var targets = [13, 3, 6];
+    var targets = [null, 3, 6];
     targets.forEach(function (target, idx) {
       var b = bs[idx];
       if (!b || !b.firstChild || b.firstChild.nodeType !== 3) return;

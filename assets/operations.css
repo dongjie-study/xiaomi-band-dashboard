@@ -1,0 +1,64 @@
+.ops {
+  margin-top: 14px; padding: 18px 22px; background: white;
+  border: 1px solid #e2e7ee; border-radius: 16px; color: #203046;
+  font-size: 14px; overflow-wrap: anywhere;
+}
+.ops-head, #freshness, .ops-buttons, #periods, .room-pick, .shortcuts, .pin-links {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+}
+.ops-head { justify-content: space-between; gap: 12px; }
+#freshness { color: #536579; font-size: 12px; gap: 6px 16px; }
+#freshness .delayed { color: #a34808; }
+#opsKpi { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; margin: 16px 0; }
+#opsKpi span, #opsKpi small { color: #526376; font-size: 13px; }
+#opsKpi strong { display: block; margin: 4px 0; font-size: clamp(18px,1.55vw,24px); }
+#opsKpi div:first-child strong { color: #b44900; }
+.ops p, .pin-editor p { margin: 10px 0; line-height: 1.65; color: #43566c; }
+#brief { background: #fff6ee; padding: 10px 14px; border-left: 3px solid #ff6900; border-radius: 4px 10px 10px 4px; }
+.ops button, .shortcuts button {
+  font: inherit; font-size: 13px; font-weight: 550; min-height: 34px;
+  padding: 6px 12px; background: #f1f4f8; border-radius: 8px; color: #324960;
+}
+.ops button:hover, .shortcuts button:hover { background: #e4ebf4; }
+.ops button[aria-expanded=true], #periods button { color: white; background: #24354b; }
+.ops button:disabled,.shortcuts button:disabled { opacity: .5; cursor: default; }
+#downloadOps { margin-left: auto; color: #076a5e; background: #e7f7f3; }
+#opsStatus:not(:empty) { margin-top: 10px; color: #854501; }
+#rooms,#compare { border-top: 1px solid #e3e9f1; padding-top: 14px; margin-top: 14px; }
+.ops input,.ops select { font: inherit; font-size: 13px; color: inherit; max-width: 100%; min-width: 0; padding: 7px; border-radius: 8px; background: white; border: 1px solid #d5dfea; }
+#periods { align-items: end; gap: 14px; }
+#periods fieldset { min-width: 0; margin: 0; padding: 0; border: none; }
+#periods legend { margin-bottom: 6px; }
+#periodResult,#roomResult { margin-top: 12px; }
+#periodResult h3 { font-size: 15px; margin: 16px 0 10px; }
+.report-table { overflow: auto; max-height: 340px; border: 1px solid #e2e7ee; border-radius: 10px; }
+.report-table table { width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 13px; }
+.report-table :is(td,th) { padding: 10px; text-align: right; border-bottom: 1px solid #e8edf3; }
+.report-table th { position: sticky; top: 0; background: #f3f6f9; }
+.report-table tr:hover { background: #fff6ee; }
+.report-table tr > :first-child { text-align: left; }
+#roomResult div { display: flex; align-items:center; gap: 8px; flex-wrap: wrap; padding: 9px 0; }
+#roomResult b { min-width: 70px; }
+#roomResult button { margin-left: auto; }
+.shortcuts { margin: 0 0 14px; font-size: 13px; color: #56677c; }
+.shortcuts button { background: white; border: 1px solid #dce4ed; }
+.pin-links span { margin-left: 5px; }
+.pin-editor { width: 100%; padding: 8px 14px 12px; background: white; border-radius: 12px; }
+.pin-editor span { display: inline-flex; gap: 2px; margin: 3px; }
+.pin-editor button[aria-pressed=true] { background: #fff0e1; color: #ac4400; }
+@media (max-width:1080px) {
+  #opsKpi { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:700px) {
+  .ops { padding: 14px 12px; font-size: 13px; }
+  #freshness { font-size: 11px; gap: 5px 10px; }
+  #opsKpi small, #opsKpi span { font-size: 12px; }
+  .ops button { padding: 7px 9px; font-size: 12px; }
+  #downloadOps { margin-left: 0; }
+  #periods fieldset { width: 100%; }
+  #periods input { width: 44%; padding: 7px 3px; }
+  #roomResult span { flex: 1 0 60%; }
+}
+
+#brief button { background: transparent; color: #973d06; font-weight: 600; padding: 3px 5px; min-height: 30px; }
+#brief button:hover, #brief button:focus-visible { background: #ffe4ca; text-decoration: underline; }

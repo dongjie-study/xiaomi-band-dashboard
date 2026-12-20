@@ -127,11 +127,12 @@ async function loadSalesStrip(stats) {
   const strip = document.querySelector('.sales-strip');
   const bars = document.getElementById('stripBars');
   const value = document.getElementById('stripValue');
-  let days;
+  let days, recent;
   try {
     const response = await fetch('sales_analysis/history_recent.json');
     if (!response.ok) return;
-    days = (await response.json()).slice(-14);
+    recent = await response.json();
+    days = recent.slice(-14);
     // 网络慢时可能拿到不同版本的缓存，避免展示与概览冲突的日期。
     if (!days.length || days.at(-1).date !== stats.date ||
         days.some(d => !stats.dates.includes(d.date) ||
@@ -179,4 +180,6 @@ async function loadSalesStrip(stats) {
     };
   });
   draw('total_orders');
+  window.salesSnapshot = recent;
+  window.dispatchEvent(new Event('sales-snapshot'));
 }

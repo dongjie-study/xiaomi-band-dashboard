@@ -18,6 +18,7 @@ const GH_FILE = {
 
 // ---------- 团队归属（与 team_config.py 同步维护） ----------
 const TEAM_MAP = {
+  '小米耳机直播间': '我司', '小米Ai眼镜直播间': '良米',
   '小米官方手表': '我司', '小米官方手环直播间': '我司', '小米数码旗舰店': '我司',
   '小米官方耳机直播间': '我司', '小米手环10Pro直播间': '我司', '小米官旗手表直播间': '我司',
   '小米智能设备旗舰店直播间': '我司', '小米手环官旗直播间': '我司', '小米AI眼镜直播间': '我司',
@@ -141,7 +142,8 @@ async function toolQuerySales(args) {
   const meta = { latest, first, queried: `${days[0].date} ~ ${days[days.length - 1].date}`, clipped };
 
   // 团队聚合口径
-  if (args.team && TEAM_ORDER.includes(args.team)) {
+  if (args.team && !TEAM_ORDER.includes(args.team)) return { error: '未识别的团队，请核对团队名称', meta };
+  if (args.team && !args.product && !args.room) {
     const rows = days.map(r => {
       const t = (r.type_summary || {})[args.team] || {};
       return { date: r.date, orders: t.orders || 0, revenue: Math.round(t.revenue || 0), rooms: t.rooms };
@@ -153,7 +155,7 @@ async function toolQuerySales(args) {
   // 直播间口径
   let roomKey = null;
   if (args.room) {
-    roomKey = resolveRoom(args.room);
+    roomKey = resolveRoom(args.room, days.flatMap(d => Object.keys(d.rooms || {})));
     if (roomKey instanceof Array) return { error: `「${args.room}」匹配到多个直播间：${roomKey.join('、')}，请用完整名称重查`, meta };
     if (roomKey === null) return { error: `没找到直播间「${args.room}」。已知直播间见房间归属表`, meta };
     if (roomKey === IGNORED_ROOM) return { error: `「${roomKey}」归属未定，整间不入库，无数据`, meta };
@@ -163,6 +165,30 @@ async function toolQuerySales(args) {
   if (args.product && !prodKey) {
     const sample = Object.keys(days[days.length - 1].products || {}).slice(0, 20);
     return { error: `没找到商品「${args.product}」。近期在售商品示例：${sample.join('、')}`, meta };
+  }
+
+  if (args.team) {
+    // 组合查询按当日归属过滤，不能用全团队总数代替指定商品。
+    const rows = days.map(day => {
+      const rooms = Object.entries(day.rooms || {}).filter(([name, room]) =>
+        (!roomKey || name === roomKey) && (room.type || TEAM_MAP[name]) === args.team);
+      let orders = 0, cents = 0;
+      for (const [, room] of rooms) {
+        const item = prodKey ? (room.products || {})[prodKey] : room;
+        if (item) {
+          orders += item.orders || 0;
+          cents += Math.round((item.revenue || 0) * 100);
+        }
+      }
+      return { date: day.date, orders, revenue: cents / 100, rooms: rooms.length };
+    });
+    if (!rows.some(row => row.rooms)) return { error: '该区间没有符合团队与直播间条件的数据', meta };
+    const unit = [args.team, roomKey, prodKey].filter(Boolean).join(' · ') + '（订单口径）';
+    const range_total = {
+      orders: rows.reduce((n, row) => n + row.orders, 0),
+      revenue: rows.reduce((n, row) => n + Math.round(row.revenue * 100), 0) / 100
+    };
+    return { meta, unit, days: rows, range_total };
   }
 
   const rows = days.map(r => {
@@ -192,17 +218,19 @@ async function toolQuerySales(args) {
     return a;
   }, {});
 
+  const roomTeam = roomKey && days.map(day => (day.rooms || {})[roomKey]).filter(Boolean).pop();
   const unit = roomKey
-    ? `${roomKey}（${TEAM_MAP[roomKey]}，订单口径）`
+    ? `${roomKey}（${(roomTeam && roomTeam.type) || TEAM_MAP[roomKey] || '未标注团队'}，订单口径）`
     : prodKey ? `商品「${prodKey}」${roomKey ? '在 ' + roomKey : '全天'}（订单口径）` : '全店（订单口径）';
   return { meta, unit, days: rows, range_total };
 }
 
-function resolveRoom(name) {
+function resolveRoom(name, roomNames = []) {
   const n = String(name).trim();
-  if (TEAM_MAP[n] !== undefined) return n;                 // 完整名
-  if (TEAM_ORDER.includes(n)) return null;                  // 团队名在 sales 工具里走 team 参数
-  const contains = Object.keys(TEAM_MAP).filter(k => k.includes(n));
+  const keys = [...new Set([...roomNames, ...Object.keys(TEAM_MAP)])];
+  if (keys.includes(n)) return n;
+  if (TEAM_ORDER.includes(n)) return null;
+  const contains = keys.filter(k => k.includes(n));
   if (contains.length === 1) return contains[0];
   if (contains.length > 1) return contains;
   return null;
@@ -226,7 +254,7 @@ async function toolQueryHourly(args) {
 
   let roomKey = null;
   if (args.room) {
-    roomKey = resolveRoom(args.room);
+    roomKey = resolveRoom(args.room, Object.keys(data.rooms || {}));
     if (roomKey instanceof Array) return { error: `「${args.room}」匹配到多个直播间：${roomKey.join('、')}` };
     if (!roomKey || !(data.rooms || {})[roomKey]) return { error: `当天没有「${args.room}」的数据` };
   }
@@ -266,7 +294,7 @@ async function toolQueryTraffic(args) {
   try { data = await fetchJson(GH_FILE.trafficDay(date)); }
   catch { return { error: `${date} 的流量日文件拉取失败` }; }
 
-  const ROOM_KEYS = ['小米官方手环直播间', '小米官方手表', '小米官方耳机直播间', '小米官旗手表直播间', '小米数码旗舰店', '小米智能设备旗舰店直播间'];
+  const ROOM_KEYS = Object.keys(data.rooms || {});
   const BASE = ['impressions', 'views', 'interactions', 'new_followers', 'product_impressions', 'product_clicks', 'paid_orders', 'paid_amount'];
   const pct = (x) => (x == null ? null : (x * 100).toFixed(2) + '%');
   const round1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
@@ -275,7 +303,7 @@ async function toolQueryTraffic(args) {
   let roomKey = null;
   if (args.room) {
     const q = String(args.room).trim();
-    const hits = ROOM_KEYS.filter(k => k === q || k.includes(q) || q.includes(k));
+    const hits = ROOM_KEYS.includes(q) ? [q] : ROOM_KEYS.filter(k => k.includes(q));
     if (!hits.length) return { error: `没有「${q}」的流量数据。有数据的直播间：${ROOM_KEYS.join('、')}` };
     if (hits.length > 1) return { error: `「${q}」匹配到多个直播间：${hits.join('、')}，请用完整名` };
     roomKey = hits[0];
@@ -351,6 +379,13 @@ async function toolQueryTraffic(args) {
 
 async function toolQueryAnchor(args) {
   const data = await fetchJson(GH_FILE.anchor);
+  const roomNames = {
+    room_xiaomi_watch_preorder: '手表预约期业绩', room_xiaomi_earphone_preorder: '耳机预约期业绩',
+    room_xiaomi_smart_device_preorder: '智能设备预约期业绩', room_xiaomi_earphone_new: '小米耳机直播间',
+    room_xiaomi_smart_device_new: '小米智能设备直播间', room_xiaomi_smart_device_official: '小米官方智能设备直播间',
+    room_xiaomi_ai_glasses_official: '小米ai眼镜官方直播间',
+    ...data.room_names
+  };
   const records = data.records || {};
   const allDays = Object.keys(records).sort();
   if (!allDays.length) return { error: '主播业绩数据还没生成（主播业绩/anchor_records.json 为空）' };
@@ -360,11 +395,13 @@ async function toolQueryAnchor(args) {
   if (!start) start = allDays[Math.max(0, allDays.length - 7)];
   if (end < start) [start, end] = [end, start];
 
-  const name2id = Object.fromEntries(Object.entries(data.room_names || {}).map(([id, nm]) => [nm, id]));
+  const name2id = Object.fromEntries(Object.entries(roomNames).map(([id, nm]) => [nm, id]));
   let roomId = null;
   if (args.room) {
     const r = String(args.room).trim();
-    roomId = name2id[r] || Object.entries(name2id).find(([nm]) => nm.includes(r))?.[1];
+    const matches = Object.keys(name2id).filter(nm => nm.includes(r));
+    if (!name2id[r] && matches.length > 1) return { error: '请指定直播间全名：' + matches.join('、') };
+    roomId = name2id[r] || name2id[matches[0]];
     if (!roomId) return { error: `没找到直播间「${args.room}」。业绩面板覆盖：${Object.keys(name2id).join('、')}`, meta: { latest } };
   }
 
@@ -373,7 +410,7 @@ async function toolQueryAnchor(args) {
     for (const rec of records[d]) {
       if (roomId && rec.roomId !== roomId) continue;
       if (args.anchor && !String(rec.anchor).includes(String(args.anchor).trim())) continue;
-      out.push({ date: d, room: (data.room_names || {})[rec.roomId] || rec.roomId, shift: rec.shift, anchor: rec.anchor, gsv: Math.round(rec.sales) });
+      out.push({ date: d, room: (roomNames)[rec.roomId] || rec.roomId, shift: rec.shift, anchor: rec.anchor, gsv: Math.round(rec.sales) });
     }
   }
   if (!out.length) return { error: '该条件下没有业绩记录', meta: { latest, range: `${start} ~ ${end}` } };
@@ -432,7 +469,7 @@ const TOOLS = [
   {
     type: 'function', function: {
       name: 'query_sales',
-      description: '查询每日销量数据（订单口径，全店/某直播间/某商品/某团队）。可查订单量、销售额、均价。数据自 2026-06-01 起。',
+      description: '查询每日销量数据，可同时指定团队、商品和直播间。可查订单量、销售额、均价。数据自 2026-06-01 起。',
       parameters: {
         type: 'object', properties: {
           start_date: { type: 'string', description: 'YYYY-MM-DD，缺省=近7天' },
@@ -497,7 +534,7 @@ const TOOLS = [
       parameters: {
         type: 'object', properties: {
           date: { type: 'string', description: 'YYYY-MM-DD，不填=最新' },
-          room: { type: 'string', description: '直播间名（6间：小米官方手环直播间/小米官方手表/小米官方耳机直播间/小米官旗手表直播间/小米数码旗舰店/小米智能设备旗舰店直播间）' },
+          room: { type: 'string', description: '当日直播间完整名，保留大小写，小米耳机直播间与小米官方耳机直播间须区分' },
           channel: { type: 'string', description: '流量渠道名（需配合 room 使用），如 推荐feed' },
         },
       },
@@ -556,23 +593,25 @@ ${roomLines}
 - 用户说"官方直播间"但没说是哪家 → 列出候选让他确认，不要瞎猜。
 
 ## 项目背景
-- 平台监控 36 个直播间，分属 10 个服务商团队；我司=阳光（自营），**良米=主要竞对**（我司重点对标对象）。
+- 平台按日监控多间直播间，分属 10 个服务商团队；我司=阳光（自营），**良米=主要竞对**（我司重点对标对象）。
 - 当前主线：**小米手环11 首销月（2026-09-07 ~ 2026-10-07）已收官**（总目标 60000 台，实际完成以 get_band11_progress 查询为准）。首销月后进入常规运营期，用户问"进度/目标"时先说明首销月已结束，再给查询到的数据。
 - 考核四渠道（我司主力间）：小米官方手环直播间、小米数码旗舰店、我司商品卡、小米官方手表。
 - 主力商品：小米手环11（当前绝对主力）、REDMI Watch 6、小米手环10 Pro、Xiaomi Watch S5、REDMI Buds 8 系列。商品名可部分匹配（如"手环11"、"S5"、"watch 6"）。
 - 数据范围：销量自 2026-06-01 起；主播业绩自 2026-08 起；**流量分析自 2026-10-08 起**。
 
+- 同时指定团队和商品时，query_sales 必须同时传 team 和 product。新直播间请按用户给出的原名查询，保留大小写，以工具返回的当日归属为准。
+- 诊断销量变化时，分别查所选日期和前一天的销售、流量，涉及主播时再查同日业绩。核对实际返回日期与直播间。明确缺报，不跨日替代，不混加订单销售额、流量支付金额和未扣退款 GSV。把相关变化和已证实原因区分开。
 ## 流量分析模块（traffic_analysis/，与订单口径完全独立）
 - 数据内容：每个直播间的「流量趋势」表——按流量渠道（推荐feed/直播广场/同城/关注/千川广告等）的 8 个基础指标（曝光/观看/互动/涨粉/商品曝光/商品点击/成交订单/支付金额）+ 漏斗（曝光→观看→商品曝光→商品点击→成交）。
 - 派生指标：曝光→观看率、观看→互动率、商品点击率、点击→成交转化率、涨粉率、GPM（元/千次观看）、客单价、UV 价值、千川 ROI。平台参考线：曝光→观看≥3.5%、互动率≥5%、商品点击 4~25%、点击→成交 1.5~10%、涨粉率≥0.2%、GPM≥2000、千川 ROI≥10。
-- 口径要点：金额=用户支付金额（与订单口径的实付接近但独立统计，两者差异是正常的，不要混着对比）；「全店」=6 间简单相加（观看人数跨间重复，**不是去重 UV**）；互动率已自动剔除口径异常渠道（互动数≥观看数 2.5 倍的渠道数据不可信，会单独标出）；数据目前只有 6 间我司直播间。
+- 口径要点：金额=用户支付金额（与订单口径的实付接近但独立统计，两者差异是正常的，不要混着对比）；「全店」按当天入库直播间汇总（观看人数跨间重复，**不是去重 UV**）；互动率已自动剔除口径异常渠道（互动数≥观看数 2.5 倍的渠道数据不可信，会单独标出）；可选直播间以当日日档为准。
 - 查询一律用 query_traffic 工具，不要拿订单数据推算流量。
 
 ## 项目全景（这个项目本身是什么）
 「小米手环直播间销量分析」= 直播间销售数据的日常入库 + 可视化平台（GitHub Pages 公开看板 + 数据小管家）。
 - 两条日常链路：① 订单 Excel → run_all.py sales 入库 → history.json（本工具的数据源）→ 看板图表；② 业绩 Excel → 解析进 主播业绩/业绩demo.html（主播 GSV 面板，anchor_records.json 由 tools/extract_anchor_records.py 从中抽取）。
 - 首销月进度：generate_band11_target.py 每天刷桌面进度表（含我司vs良米对比页、周期复盘）。
-- 文档体系：交接说明.md（总入口）、WORKFLOW.md（每日流程详解）、docs/00~06（索引/数据流/数据字典/直播间与团队/页面模块/脚本清单/踩坑与故障）、CLAUDE.md（AI 协作规范）、直播间分类.md 与 直播间服务商汇总.md（36 间归属）。
+- 文档体系：交接说明.md（总入口）、WORKFLOW.md（每日流程详解）、docs/00~06（索引/数据流/数据字典/直播间与团队/页面模块/脚本清单/踩坑与故障）、CLAUDE.md（AI 协作规范）、直播间分类.md 与 直播间服务商汇总.md（直播间归属）。
 - 三条铁律：禁止 git add -A（必须精确 add）；数据入库后必须自校验（日期完整、各直播间加总=总量、总结库校验）；生成文件（PNG/图表）不提交。
 - 回答项目知识类问题（流程/规范/脚本/坑/怎么操作）→ **用 search_project_docs 工具查文档原文再回答**，不要凭这段概览编细节。
 
