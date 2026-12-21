@@ -62,3 +62,95 @@
 
 #brief button { background: transparent; color: #973d06; font-weight: 600; padding: 3px 5px; min-height: 30px; }
 #brief button:hover, #brief button:focus-visible { background: #ffe4ca; text-decoration: underline; }
+
+/* 概览中的日期入口和跨来源联查 */
+#freshness { gap: 6px; }
+#freshness button { font-size: 12px; min-height: 32px; padding: 5px 9px; background: #edf4fb; color: #315576; }
+#freshness .delayed { background: #fff2e6; color: #994306; }
+#freshness button:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.day-nav,.trend-controls,.range-tools,.product-tools,#trendScope {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+}
+.day-nav { gap: 4px; flex-wrap: nowrap; }
+.day-nav button { font-size: 22px; padding: 0; width: 36px; line-height: 1; }
+#shifts { margin: 6px 0; background: #f4f7fb; border-radius: 10px; padding: 11px 14px; }
+#shifts summary { cursor: pointer; color: #285377; font-weight: 600; }
+#shiftTable { background: white; margin-top: 10px; }
+#roomResult > div { border-bottom: 1px solid #edf0f5; }
+#roomResult > div:last-child { border: 0; }
+#compare { scroll-margin-top: 12px; }
+.range-tools { margin-bottom: 14px; }
+.range-tools button:last-child { margin-left: auto; }
+.product-tools input { width: 220px; }
+.product-tools span { font-size: 12px; color: #586c85; }
+#periodResult .report-table button { font: inherit; color: #145e99; padding: 4px; text-align: left; min-height: 30px; background: transparent; }
+#periodResult .report-table button:hover, #periodResult .report-table button[aria-expanded=true] {
+  color: #ad4400; text-decoration: underline;
+}
+#periodResult td:has(button) { padding-block: 3px; }
+.product-detail { padding: 12px; border-radius: 14px; background: #eff4fb; margin: 14px 0; }
+.product-detail:not([hidden]) { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+#periodResult .product-detail h3 { margin: 0; }
+.product-detail > button { background: white; }
+.product-detail > p { grid-column: 1/-1; margin: 0; }
+.product-detail .report-table { background: white; grid-column: 1/-1; min-width: 0; }
+#periodResult .report-table th { z-index: 1; }
+#trendWindow { font: inherit; font-size: 13px; border-radius: 8px; background: white; color: #364b66; padding: 6px 8px; border: 1px solid #d6dfe9; }
+.strip-tools { flex-wrap: wrap; gap: 8px 12px; }
+#stripValue { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.trend-controls { margin-top: 10px; justify-content: space-between; }
+.trend-controls button { min-height: 34px; font-size: 13px; font-weight: 600; padding: 6px 11px; color: #425571; border-radius: 8px; }
+.trend-controls button:hover { background: #eff3f8; }
+#trendScope button[aria-pressed=true] { color: #fff; background: #24354b; }
+#trendScope button:nth-child(2)::before, #trendScope button:nth-child(2)::after {
+  content: ''; display:inline-block; width: 8px; height: 8px; border-radius: 2px; background: #ff812e; margin-right: 6px;
+}
+#trendScope button:nth-child(2)::after { background: #4084cd; margin: 0 0 0 6px; }
+#pickDates { border: 1px solid #d6dfe9; }
+#pickDates[aria-pressed=true] { color: #ab4100; background: #fff4eb; border-color: #f5b583; }
+#selectionHint { margin-top: 8px; color: #954000; font-size: 13px; }
+#stripBars.paired button { gap: 2px; }
+#stripBars.paired i { width: min(35%,33px); }
+#stripBars.paired i:nth-child(2) { background: #accced; }
+#stripBars.paired .current i:nth-child(2),#stripBars.paired .chosen i:nth-child(2) { background: #2873c3; }
+#stripBars .chosen { outline: 2px solid #d35c00; outline-offset: -1px; border-radius: 5px; background: #fff6ea; }
+#stripBars .chosen i:first-child { background: #ff6900; }
+#stripBars button:focus-visible { outline: 2px solid #245f9f; }
+#stripBars.dense button:not(:nth-last-child(3n+1)) span { display: none; }
+@media (max-width:1050px) {
+  #stripValue { flex-basis: 100%; order: 3; }
+  #stripBars:not(.dense) button:nth-last-child(even) span { display: none; }
+}
+@media (max-width:700px) {
+  #freshness { gap: 4px; }
+  #freshness button { font-size: 11px; padding: 5px 7px; }
+  .trend-controls button { padding: 6px 8px; font-size: 12px; }
+  #trendScope { gap: 2px; }
+  .strip-tools { gap: 6px; }
+  #stripHeading { font-size: 15px; }
+  #stripValue { font-size: 12px; }
+  #trendWindow { font-size: 12px; padding-inline: 5px; }
+  .range-tools button:last-child { margin-left: 0; }
+  .product-tools input { flex: 1 0 100%; }
+  #roomPick { flex: 1; }
+  .day-nav { flex-basis: 100%; }
+  .day-nav input { flex: 1; }
+  .product-detail :is(table,tbody) { display: block; }
+  .product-detail tr:has(th) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .product-detail tr:has(td) {
+    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px;
+    padding: 10px; align-items: center; border-bottom: 1px solid #e2e7ee;
+  }
+  .product-detail tr td { border: 0; padding: 0; text-align: center; }
+  .product-detail td:first-child { grid-column: 1/3; white-space: normal; overflow-wrap: anywhere; font-weight: 600; }
+  .product-detail td:nth-child(2) { text-align: right; color: #60728c; }
+  .product-detail td[data-label] { background: #f3f6fa; padding-block: 5px; border-radius: 6px; }
+  .product-detail td[data-label]::before {
+    content: attr(data-label); display: block; font-size: 11px; margin-bottom: 3px; color: #52677e;
+  }
+  #periodResult .product-detail td:last-child { grid-column: 1/-1; padding: 0; text-align: right; }
+  .product-detail td:last-child::before { content: '最近出单日'; color: #52677e; font-size: 12px; }
+  .trend-viewport:has(.dense) { overflow-x: auto; overscroll-behavior-x: contain; }
+  #stripBars.dense { min-width: 840px; margin-inline: 14px; }
+  #stripBars.dense button:nth-last-child(3n+1) span { display: block; }
+}

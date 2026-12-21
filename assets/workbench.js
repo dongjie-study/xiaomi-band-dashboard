@@ -132,38 +132,87 @@ async function loadSalesStrip(stats) {
     const response = await fetch('sales_analysis/history_recent.json');
     if (!response.ok) return;
     recent = await response.json();
-    days = recent.slice(-14);
+    days = recent.slice(-30);
     // 网络慢时可能拿到不同版本的缓存，避免展示与概览冲突的日期。
     if (!days.length || days.at(-1).date !== stats.date ||
         days.some(d => !stats.dates.includes(d.date) ||
           !Number.isFinite(d.total_orders) || !Number.isFinite(d.total_revenue))) return;
   } catch { return; }
 
-  document.getElementById('stripHeading').textContent = '近 ' + days.length + ' 天走势';
-  function draw(field) {
-    const max = Math.max(1, ...days.map(d => d[field]));
+  const get = id => document.getElementById(id);
+  const windowSize = get('trendWindow');
+  const picker = get('pickDates');
+  const hint = get('selectionHint');
+  const scopes = [...get('trendScope').querySelectorAll('button')];
+  const metrics = [...strip.querySelectorAll('[data-field]')];
+  let field = 'total_orders', paired = false, picking = false, first = null;
+  const fmt = n => n == null ? '无记录' : field === 'total_orders'
+    ? n.toLocaleString('zh-CN') + ' 单'
+    : '¥' + n.toLocaleString('zh-CN', {minimumFractionDigits:2,maximumFractionDigits:2});
+  get('stripHeading').textContent = '销售趋势';
+  function selection(active) {
+    picking = active;
+    first = null;
+    picker.setAttribute('aria-pressed', active);
+    picker.textContent = active ? '取消选择' : '选两天对比';
+    hint.hidden = !active;
+    hint.textContent = active ? '先点本期日期，再点对比日期。' : '';
+    bars.querySelector('.chosen')?.classList.remove('chosen');
+  }
+  function draw() {
+    const key = field === 'total_orders' ? 'orders' : 'revenue';
+    const rows = recent.slice(-Number(windowSize.value)).map(day => ({
+      date: day.date,
+      values: paired ? ['我司','良米'].map(team => day.type_summary?.[team]?.[key]) : [day[field]]
+    }));
+    const max = Math.max(1, ...rows.flatMap(r => r.values).filter(Number.isFinite));
+    const showLatest = rows.length > 15 && !bars.classList.contains('dense');
     bars.replaceChildren();
-    const format = d => d.date.slice(5).replace('-', '/') + '  ' +
-      (field === 'total_orders' ? d.total_orders.toLocaleString('zh-CN') + ' 单'
-        : '¥' + d.total_revenue.toLocaleString('zh-CN', {minimumFractionDigits:2,maximumFractionDigits:2}));
+    bars.classList.toggle('paired',paired);
+    bars.classList.toggle('dense',rows.length>15);
     function highlight(button) {
       bars.querySelector('.current')?.classList.remove('current');
       button.classList.add('current');
       value.textContent = button.dataset.label;
     }
-    days.forEach(d => {
+    rows.forEach(({date,values},index) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.dataset.date = d.date;
-      button.dataset.label = format(d);
-      button.setAttribute('aria-label', format(d) + '，查看销售明细');
-      const bar = document.createElement('i');
-      bar.style.height = (100 * d[field] / max) + '%';
+      button.dataset.date = date;
+      const dateText = date.slice(5).replace('-', '/');
+      button.dataset.label = dateText + '  ' + (paired
+        ? '我司 ' + fmt(values[0]) + '  /  良米 ' + fmt(values[1])
+        : fmt(values[0]));
+      button.setAttribute('aria-label', button.dataset.label + (picking ? '，选作对比日期' : '，查看销售明细'));
+      for (const n of values) {
+        const bar = document.createElement('i');
+        bar.style.height = (100 * (n || 0) / max) + '%';
+        button.append(bar);
+      }
       const label = document.createElement('span');
-      label.textContent = d.date.slice(5).replace('-', '/');
-      button.append(bar, label);
+      label.textContent = dateText;
+      button.append(label);
       button.onmouseenter = button.onfocus = () => highlight(button);
-      button.onclick = () => openSalesDate(d.date);
+      button.onkeydown = e => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          bars.children[index + (e.key === 'ArrowLeft' ? -1 : 1)]?.focus();
+        }
+      };
+      button.onclick = () => {
+        if (!picking) return openSalesDate(date);
+        if (!first || first === date) {
+          first = date;
+          button.classList.add('chosen');
+          hint.textContent = '本期 ' + date + ' 已选，再点另一天作为对比期。';
+          return;
+        }
+        const selected = [first,date];
+        selection(false);
+        draw();
+        strip.dispatchEvent(new CustomEvent('compare-days',{detail:selected}));
+      };
+      if (date === first) button.classList.add('chosen');
       bars.append(button);
     });
     bars.onmouseleave = () => highlight(bars.querySelector(':focus') || bars.lastElementChild);
@@ -171,15 +220,22 @@ async function loadSalesStrip(stats) {
       if (!bars.contains(e.relatedTarget)) highlight(bars.lastElementChild);
     };
     highlight(bars.lastElementChild);
+    if (showLatest) bars.parentElement.scrollLeft = bars.scrollWidth;
   }
-  const metrics = strip.querySelectorAll('[data-field]');
-  metrics.forEach(button => {
+  for (const group of [metrics,scopes]) group.forEach(button => {
     button.onclick = () => {
-      metrics.forEach(el => el.setAttribute('aria-pressed', el === button));
-      draw(button.dataset.field);
+      group.forEach(el => el.setAttribute('aria-pressed', el === button));
+      if (group === metrics) field = button.dataset.field;
+      else paired = button === scopes[1];
+      draw();
     };
   });
-  draw('total_orders');
+  windowSize.onchange = () => {selection(picking);draw();};
+  picker.onclick = () => {selection(!picking);draw();};
+  strip.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && picking) {selection(false);draw();picker.focus();}
+  });
+  draw();
   window.salesSnapshot = recent;
   window.dispatchEvent(new Event('sales-snapshot'));
 }

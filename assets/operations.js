@@ -88,6 +88,7 @@
     document.addEventListener('click',e=>{
       const item=e.target.closest('[data-module], [data-date]');
       if(!item || item.classList.contains('month-item') || item.querySelector('.sub-arrow')) return;
+      if(item.closest('#stripBars') && el('pickDates').getAttribute('aria-pressed')==='true') return;
       const id=item.dataset.parent || item.dataset.module || item.closest('.sub-menu[id^="subMenu_"]')?.id.slice(8)
         || (item.closest('#stripBars')?'sales':null);
       if (!byId.has(id)) return;
@@ -154,11 +155,7 @@
       el('brief').append(' 订单降幅达到 20% 的我司渠道');
       for(const [name,rate] of drops) {
         const button = action(name+' '+change(rate),()=>{
-          if(el('rooms').hidden) document.querySelector('[data-panel=rooms]').click();
-          day.value=today.date;
-          picker.replaceChildren(new Option(name,name));
-          lookup();
-          el('rooms').scrollIntoView({block:'nearest'});
+          openRoom(today.date,name);
         });
         button.title='联查当天的订单、流量和主播业绩';
         el('brief').append(' ',button);
@@ -166,8 +163,9 @@
     }
     el('ops').hidden=false;
     const sources=el('freshness');
-    const trafficInfo=text('span','流量加载中'), anchorInfo=text('span','业绩加载中');
-    sources.append(text('span','销售 '+today.date),trafficInfo,anchorInfo);
+    const salesInfo=text('button','销售'), trafficInfo=text('button','流量加载中'), anchorInfo=text('button','业绩加载中');
+    trafficInfo.disabled=anchorInfo.disabled=true;
+    sources.append(salesInfo,trafficInfo,anchorInfo);
     let traffic=[], anchor=null;
     const dates=window.__STATS__.dates;
     const inputs=[...el('periods').querySelectorAll('input')];
@@ -218,12 +216,90 @@
         const x=one.get(name), y=two.get(name);
         return [name,x?.['我司']||0,x?.['良米']||0,(x?.['我司']||0)-(x?.['良米']||0),y?.['我司']||0,y?.['良米']||0];
       }).sort((a,b)=>b[1]+b[2]-a[1]-a[2]);
-      const productTable=[['商品','我司订单','良米订单','我司领先单数','上期我司','上期良米'],...items];
+      const productTable=[['商品','我司订单','良米订单','我司领先单数','对比期我司','对比期良米'],...items];
       const caption='本期 '+values[0]+' 至 '+values[1]+'（'+a.rows.length+' 天），对比期 '+values[2]+' 至 '+values[3]+'（'+b.rows.length+' 天）。按区间合计，含商品卡，份额以全店订单为分母。';
       comparison={caption,teamsTable,productTable};
-      periodResult.replaceChildren(text('p',caption),table(teamsTable),text('h3','商品订单对比'),table(productTable));
+      const tools=text('div','');
+      tools.className='product-tools';
+      const search=document.createElement('input');
+      search.type='search';
+      search.placeholder='搜索商品或型号';
+      search.setAttribute('aria-label','搜索对比商品');
+      const sort=document.createElement('select');
+      sort.setAttribute('aria-label','商品排序');
+      for (const [label,key] of [['两家合计最多','total'],['我司领先最多','lead'],['我司落后最多','behind'],['我司增量最多','up'],['我司减量最多','down']]) {
+        sort.add(new Option(label,key));
+      }
+      const count=text('span','');
+      count.setAttribute('role','status');
+      tools.append(search,sort,count);
+      const products=text('div','');
+      const detail=text('div','');
+      detail.className='product-detail';
+      detail.hidden=true;
+      let selected;
+      function drill(name,button) {
+        const active=products.querySelector('[aria-expanded=true]');
+        if(active) active.setAttribute('aria-expanded',false);
+        if(selected===name) {selected=null;detail.hidden=true;return;}
+        selected=name;
+        button.setAttribute('aria-expanded',true);
+        const rooms=new Map();
+        for(const [i,period] of [a,b].entries()) for(const day of period.rows) {
+          for(const [room,record] of Object.entries(day.rooms)) {
+            const orders=record.products?.[name]?.orders;
+            if(!orders || !teams.includes(record.type)) continue;
+            const id=record.type+'|'+room;
+            if(!rooms.has(id)) rooms.set(id,{team:record.type,room,counts:[0,0],date:day.date});
+            const row=rooms.get(id);
+            row.counts[i]+=orders;
+            if((i===0 || !row.counts[0]) && day.date>row.date) row.date=day.date;
+          }
+        }
+        const breakdown=[['渠道','团队','本期订单','对比期订单','增减单数','最近出单日']];
+        const ordered=[...rooms.values()].sort((x,y)=>y.counts[0]-x.counts[0] || y.counts[1]-x.counts[1]);
+        for(const {room,team,counts,date} of ordered) {
+          breakdown.push([room,team,...counts,signed(counts[0]-counts[1]),date]);
+        }
+        const grid=table(breakdown);
+        ordered.forEach(({room,date},i)=>{
+          const link=action(date+' →',()=>openRoom(date,room,true));
+          link.title='联查该渠道本期最近出单日，本期无订单时查看对比期';
+          const cells=grid.querySelector('table').rows[i+1].cells;
+          for(const j of [2,3,4]) cells[j].dataset.label=breakdown[0][j];
+          cells[5].replaceChildren(link);
+        });
+        const back=action('收起明细',()=>{drill(name,button);button.focus();});
+        detail.replaceChildren(text('h3',name+' · 渠道贡献'),back,
+          text('p','日期为本期最近出单日，本期无单时显示对比期最近出单日。'),grid);
+        detail.hidden=false;
+        detail.scrollIntoView({block:'nearest'});
+      }
+      function listProducts() {
+        selected=null;
+        detail.hidden=true;
+        const q=search.value.trim().toLowerCase();
+        const filtered=items.filter(row=>row[0].toLowerCase().includes(q));
+        const score=row=>({total:row[1]+row[2],lead:row[3],behind:-row[3],up:row[1]-row[4],down:row[4]-row[1]})[sort.value];
+        filtered.sort((x,y)=>score(y)-score(x));
+        count.textContent=filtered.length+' 款';
+        if(!filtered.length){products.textContent='没有匹配的商品，请更换关键词。';return;}
+        const grid=table([productTable[0],...filtered]);
+        const rows=grid.querySelector('table').rows;
+        filtered.forEach(([name],i)=>{
+          const link=action(name+' ›',()=>drill(name,link));
+          link.setAttribute('aria-expanded','false');
+          rows[i+1].cells[0].replaceChildren(link);
+        });
+        products.replaceChildren(grid);
+      }
+      search.oninput=sort.onchange=listProducts;
+      listProducts();
+      periodResult.replaceChildren(text('p',caption),table(teamsTable),text('h3','商品订单对比'),tools,
+        text('p','点商品看渠道贡献，点出单日期联查。Excel 包含两期全部商品。'),products,detail);
     }
     async function runComparison() {
+      el('opsStatus').textContent='';
       const token=++periodToken;
       periodResult.textContent='正在读取历史数据…';
       comparison=null;
@@ -237,44 +313,99 @@
     el('periods').oninput=()=>{periodToken++;comparison=null;periodResult.textContent='选择日期后点击对比。';};
     el('periods').onsubmit=e=>{e.preventDefault();runComparison();};
 
+    function setPeriods(values) {
+      comparison=null;
+      inputs.forEach((input,i)=>input.value=values[i]);
+      if(el('compare').hidden) document.querySelector('[data-panel=compare]').click();
+      else runComparison();
+    }
+    const offset = n => new Date(Date.parse(today.date)-n*86400000).toISOString().slice(0,10);
+    for (const button of document.querySelectorAll('.range-tools [data-days]')) {
+      const n=Number(button.dataset.days);
+      button.disabled=offset(2*n-1)<dates[0];
+      button.onclick=()=>setPeriods([offset(n-1),today.date,offset(2*n-1),offset(n)]);
+    }
+    el('swapDates').onclick=()=>setPeriods([2,3,0,1].map(i=>inputs[i].value));
+    document.querySelector('.sales-strip').addEventListener('compare-days', e=>{
+      const [a,b]=e.detail;
+      setPeriods([a,a,b,b]);
+      el('compare').scrollIntoView({block:'start'});
+    });
     const picker=el('roomPick'), day=el('roomDay'), result=el('roomResult');
-    let roomToken=0, roomSheet=null;
+    let roomToken=0, roomSheet=null, availableDates=[...dates];
+    const shifts=(date,name)=>(anchor?.records[date]||[]).filter(r=>anchor.room_names[r.roomId]===name);
     function roomGsv(date,name) {
-      const rows=anchor?.records[date]?.filter(r=>anchor.room_names[r.roomId]===name);
-      return rows?.length?sum(rows,r=>Math.round(r.sales*100))/100:null;
+      const rows=shifts(date,name);
+      return rows.length?sum(rows,r=>Math.round(r.sales*100))/100:null;
+    }
+    const returnButton=el('backToProduct');
+    returnButton.onclick=()=>{
+      document.querySelector('[data-panel=compare]').click();
+      const detail=periodResult.querySelector('.product-detail');
+      detail?.scrollIntoView({block:'nearest'});
+      detail?.querySelector('button')?.focus({preventScroll:true});
+    };
+    function openRoom(date,name,fromProduct=false) {
+      if(name) returnButton.hidden=!fromProduct;
+      day.value=date;
+      if(name) picker.replaceChildren(new Option(name,name));
+      if(el('rooms').hidden) document.querySelector('[data-panel=rooms]').click();
+      else lookup();
+      el('rooms').scrollIntoView({block:'nearest'});
     }
     function jump(id,name,date) {
       const info=modules[id];
       if(info) doOpenModule(id,{title:info.title+' · '+name+' · '+date,
         url:info.url+'?room='+encodeURIComponent(name)+'#'+date});
     }
+    function updateDateButtons() {
+      const before=availableDates.filter(d=>d<day.value).at(-1);
+      const after=availableDates.find(d=>d>day.value);
+      for(const [id,date] of [['roomPrev',before],['roomNext',after]]) {
+        el(id).disabled=!date;
+        el(id).title=date||'没有更多日期';
+        el(id).onclick=()=>openRoom(date);
+      }
+    }
     async function lookup() {
       const token=++roomToken, date=day.value;
       el('opsStatus').textContent='';
       roomSheet=null;
       result.textContent='正在联查…';
+      el('shifts').hidden=true;
+      el('shiftTable').replaceChildren();
+      updateDateButtons();
       try {
-        if(!date || !dates.includes(date)) {result.textContent='请选择有销售记录的日期。';return;}
-        await ensureHistory(date);
+        if(!date || !availableDates.includes(date)) {result.textContent='这一天暂无记录，请更换日期。';return;}
+        let salesError=false;
+        if(dates.includes(date)) {
+          try {await ensureHistory(date);} catch {salesError=true;}
+        }
         if(token!==roomToken) return;
         const sales=history.find(d=>d.date===date);
         const entry=traffic.find(d=>d.date===date);
-        const names=[...new Set([...Object.keys(sales.rooms),...entry?.rooms||[],
+        const names=[...new Set([...Object.keys(sales?.rooms||{}),...entry?.rooms||[],
           ...(anchor?.records[date]||[]).map(r=>anchor.room_names[r.roomId]).filter(Boolean)])];
+        // 切日期时保留所选直播间；当天缺报不自动跳到另一间。
         const last=picker.value;
+        if(last && !names.includes(last)) names.unshift(last);
         picker.replaceChildren(...names.map(name=>new Option(name,name)));
-        picker.value=names.includes(last)?last:names.find(n=>sales.rooms[n]?.type==='我司')||names[0];
-        const name=picker.value, room=sales.rooms[name];
-        const hasTraffic=entry?.rooms.includes(name);
-        const report=hasTraffic?await json('traffic_analysis/reports/'+date.slice(0,4)+'/'+date+'/'+encodeURIComponent(name)+'.json'):null;
+        picker.value=last || names.find(n=>sales?.rooms[n]?.type==='我司') || names[0] || '';
+        const name=picker.value, room=sales?.rooms[name];
+        let report=null, trafficError=false;
+        if(entry?.rooms.includes(name)) {
+          const path='traffic_analysis/reports/'+date.slice(0,4)+'/'+date+'/'+encodeURIComponent(name)+'.json';
+          try { report=await json(path); } catch { trafficError=true; }
+        }
         if(token!==roomToken) return;
         const metrics=report?.totals, gsv=roomGsv(date,name);
         const display=[
-          ['订单',room?number(room.orders)+' 单 · '+money(room.revenue):'暂无销售记录','sales',room],
-          ['流量',metrics?'观看 '+number(metrics.views)+' 次 · 支付 '+money(metrics.paid_amount):'暂无流量记录','traffic',metrics],
-          ['主播业绩',gsv==null?'暂无业绩记录':'GSV '+money(gsv)+'（未扣退款）','performance',gsv!=null]
+          ['订单',room?number(room.orders)+' 单 · '+money(room.revenue):salesError?'销售加载失败':'暂无销售记录','sales',room],
+          ['流量',metrics?'观看 '+number(metrics.views)+' 次 · 支付 '+money(metrics.paid_amount):
+            trafficError?'流量加载失败':trafficInfo.disabled?trafficInfo.textContent:'暂无流量记录','traffic',metrics],
+          ['主播业绩',gsv==null?(anchor?'暂无业绩记录':anchorInfo.textContent):'GSV '+money(gsv)+'（未扣退款）','performance',gsv!=null]
         ];
-        roomSheet=[['日期','直播间','数据来源','原口径指标'],...display.map(([label,v])=>[date,name,label,v])];
+        if(name) roomSheet=[['日期','直播间','数据来源','原口径指标'],...display.map(([label,v])=>[date,name,label,v])];
         result.replaceChildren();
         for(const [label,v,id,available] of display) {
           const line=document.createElement('div');
@@ -284,6 +415,13 @@
             else jump(id,name,date);
           }));
           result.append(line);
+        }
+        const rows=shifts(date,name);
+        if(rows.length) {
+          el('shifts').hidden=false;
+          el('shifts').querySelector('summary').textContent='查看当天主播场次（'+rows.length+' 条）';
+          el('shiftTable').append(table([['场次','主播','GSV（元，未扣退款）'],
+            ...rows.map(r=>[r.shift,r.anchor,money(r.sales)])]));
         }
       } catch { if(token===roomToken) result.textContent='联查数据暂时不可用，请稍后重试。'; }
     }
@@ -311,14 +449,29 @@
         btn.setAttribute('aria-expanded',active);
         el(btn.dataset.panel).hidden=!active;
       }
+      if(el('rooms').hidden) returnButton.hidden=true;
       if(!el('compare').hidden && !comparison) runComparison();
       if(!el('rooms').hidden) lookup();
     };
     function freshness(label,date,element) {
       element.textContent=label+' '+(date||'暂不可用');
+      element.disabled=!date;
+      element.title=date?'联查 '+date+' 的数据':'暂不可用';
       element.classList.toggle('delayed',!date || date<today.date);
+      element.onclick=()=>{
+        const names=element===anchorInfo
+          ? (anchor.records[date]||[]).map(row=>anchor.room_names[row.roomId]).filter(Boolean)
+          : element===trafficInfo ? traffic.find(d=>d.date===date)?.rooms||[] : Object.keys(today.rooms);
+        const room=names.includes(picker.value)?picker.value:names.find(n=>n==='小米官方手环直播间')||names[0];
+        openRoom(date,room);
+      };
+      availableDates=[...new Set([...dates,...traffic.map(d=>d.date),...Object.keys(anchor?.records||{})])].sort();
+      day.min=availableDates[0];
+      day.max=availableDates.at(-1);
+      updateDateButtons();
       if(!el('rooms').hidden) lookup();
     }
+    freshness('销售',today.date,salesInfo);
     json('traffic_analysis/data/index.json').then(data=>{
       traffic=data.days.filter(d=>!d.demo).sort((a,b)=>a.date.localeCompare(b.date));
       freshness('流量',traffic.at(-1)?.date,trafficInfo);

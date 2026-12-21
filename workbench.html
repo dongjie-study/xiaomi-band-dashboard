@@ -675,7 +675,7 @@
   }
 </style>
 <link rel="stylesheet" href="assets/workbench.css?v=20261220">
-<link rel="stylesheet" href="assets/operations.css?v=20261220">
+<link rel="stylesheet" href="assets/operations.css?v=20261221a">
 </head>
 <body>
 
@@ -744,6 +744,12 @@
           <button id="downloadOps">导出 Excel ↓</button>
         </div>
         <div id="compare" hidden>
+          <div class="range-tools" aria-label="快捷选择两个时段">
+            <button type="button" data-days="1">最近一天</button>
+            <button type="button" data-days="7">近 7 天对前 7 天</button>
+            <button type="button" data-days="30">近 30 天对前 30 天</button>
+            <button type="button" id="swapDates">⇄ 交换两期</button>
+          </div>
           <form id="periods">
             <fieldset><legend>本期</legend><input type="date" required aria-label="本期开始"> 至 <input type="date" required aria-label="本期结束"></fieldset>
             <fieldset><legend>对比期</legend><input type="date" required aria-label="对比期开始"> 至 <input type="date" required aria-label="对比期结束"></fieldset>
@@ -753,11 +759,20 @@
         </div>
         <div id="rooms" hidden>
           <div class="room-pick">
-            <label>日期 <input id="roomDay" type="date"></label>
+            <div class="day-nav">
+              <button id="roomPrev" aria-label="上一个有记录的日期">‹</button>
+              <input id="roomDay" type="date" aria-label="联查日期">
+              <button id="roomNext" aria-label="下一个有记录的日期">›</button>
+            </div>
             <select id="roomPick" aria-label="联查直播间"></select>
             <button id="commonDay">最近同步日</button>
+            <button id="backToProduct" hidden>返回商品对比</button>
           </div>
           <div id="roomResult" aria-live="polite"></div>
+          <details id="shifts" hidden>
+            <summary>查看当天主播场次</summary>
+            <div id="shiftTable"></div>
+          </details>
         </div>
         <div role="status" id="opsStatus"></div>
       </section>
@@ -765,13 +780,26 @@
       <section class="sales-strip" hidden aria-label="近期销售趋势">
         <div class="strip-tools">
           <h2 id="stripHeading">销售趋势</h2>
+          <select id="trendWindow" aria-label="趋势天数">
+            <option value="7">近 7 天</option>
+            <option value="14" selected>近 14 天</option>
+            <option value="30">近 30 天</option>
+          </select>
           <span id="stripValue"></span>
           <div class="metric-pick">
             <button type="button" data-field="total_orders" aria-pressed="true">订单量</button>
             <button type="button" data-field="total_revenue" aria-pressed="false">销售额</button>
           </div>
         </div>
-        <div id="stripBars"></div>
+        <div class="trend-controls">
+          <div id="trendScope" aria-label="查看范围" role="group">
+            <button type="button" aria-pressed="true">全店</button>
+            <button type="button" aria-pressed="false">我司与良米</button>
+          </div>
+          <button type="button" id="pickDates" aria-pressed="false">选两天对比</button>
+        </div>
+        <div id="selectionHint" role="status" hidden></div>
+        <div class="trend-viewport"><div id="stripBars"></div></div>
       </section>
 
       <div class="module-tools">
@@ -806,8 +834,8 @@
 </main>
 
 <script src="sales_analysis/stats_data.js"></script>
-<script src="assets/workbench.js?v=20261220"></script>
-<script src="assets/operations.js?v=20261220" defer></script>
+<script src="assets/workbench.js?v=20261221a"></script>
+<script src="assets/operations.js?v=20261221a" defer></script>
 <script>
 // ============================================================
 // 模块配置 — 从 modules.json 加载，统一管理侧边栏和首页卡片
@@ -1016,6 +1044,12 @@ function buildModuleRegistry(config) {
 }
 
 var iframePanel = null;
+var overviewPosition = 0;
+function leaveOverview() {
+  const overview = document.getElementById('overview');
+  if (!overview.classList.contains('hidden')) overviewPosition = overview.parentElement.scrollTop;
+  overview.classList.add('hidden');
+}
 function getIframe() {
   if (!iframePanel) iframePanel = document.getElementById('iframePanel');
   return iframePanel;
@@ -1107,7 +1141,7 @@ function doOpenModule(m, info) {
   collapseAllSubs();
 
   killIframe();
-  document.getElementById('overview').classList.add('hidden');
+  leaveOverview();
 
   var iframe = getIframe();
   requestAnimationFrame(function() {
@@ -1115,7 +1149,9 @@ function doOpenModule(m, info) {
     iframe.classList.add('show');
   });
 
-  document.getElementById('breadcrumb').innerHTML = '首页 / <span>' + info.title + '</span>';
+  var label = document.createElement('span');
+  label.textContent = info.title;
+  document.getElementById('breadcrumb').replaceChildren('首页 / ', label);
 }
 
 // ----- 回到首页 -----
@@ -1123,7 +1159,10 @@ function goHome() {
   clearActiveLinks();
   collapseAllSubs();
   killIframe();
-  document.getElementById('overview').classList.remove('hidden');
+  const overview = document.getElementById('overview');
+  const returning = overview.classList.contains('hidden');
+  overview.classList.remove('hidden');
+  overview.parentElement.scrollTop = returning ? overviewPosition : 0;
   document.getElementById('breadcrumb').innerHTML = '首页 / <span>工作台</span>';
 }
 
@@ -1235,7 +1274,7 @@ function openModuleDate(modId, baseUrl, date, el) {
   if (el) el.classList.add('active');
 
   killIframe();
-  document.getElementById('overview').classList.add('hidden');
+  leaveOverview();
 
   var iframe = getIframe();
   var targetUrl = baseUrl + '#' + date;
@@ -1259,7 +1298,7 @@ function openSubModule(el) {
   el.classList.add('active');
 
   killIframe();
-  document.getElementById('overview').classList.add('hidden');
+  leaveOverview();
 
   var iframe = getIframe();
   requestAnimationFrame(function() {
@@ -1282,7 +1321,7 @@ function openSalesDate(date, el) {
   if (el) el.classList.add('active');
 
   killIframe();
-  document.getElementById('overview').classList.add('hidden');
+  leaveOverview();
 
   var iframe = getIframe();
   var targetUrl = 'sales_analysis/index.html#' + date;
