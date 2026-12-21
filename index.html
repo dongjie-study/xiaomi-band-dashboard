@@ -229,12 +229,8 @@
   #stage.on .stats     { animation: riseIn .7s ease .55s both; }
   #stage.on .devices   { animation: fadeIn .9s ease .35s both; }
 
-  .cta-row {
-    margin-top: 26px; display: grid; gap: 9px;
-    grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center;
-  }
-  #enterBtn { grid-area: 1 / 1 / 2 / -1; justify-self: start; margin-bottom: 8px; }
-  .cta-hint { grid-area: 1 / 1 / 2 / -1; justify-self: start; padding-left: 238px; pointer-events: none; }
+  .cta-row { margin-top: 26px; display: flex; align-items: center; gap: 24px; }
+  .cta-hint { pointer-events: none; }
   .cta-row > :focus-visible { outline: 3px solid #2451a6; outline-offset: 3px; }
 
   /* 光标追光（JS 驱动，跟随鼠标） */
@@ -252,15 +248,40 @@
   }
   .cursor-glow.on { opacity: 1; }
 
-  .btn-ext {
-    display: flex; align-items: center; justify-content: space-between;
-    font-size: 13px; font-weight: 600; color: #384459;
-    padding: 0 12px; min-height: 44px; text-decoration: none;
-    background: rgba(255,255,255,.82); border: 1px solid #dde2e8; border-radius: 10px;
-    transition: border-color .18s, color .18s, transform .18s;
+  /* 快捷入口沿用页面的浅色底，图标区分功能。 */
+  .tool-links {
+    display: grid; grid-template-columns: .89fr 1.11fr 1fr;
+    gap: 8px 4px; padding: 7px; margin-top: 22px; position: relative;
+    border-radius: 20px; background: rgba(255,255,255,.84);
+    border: 1px solid rgba(255,255,255,.96);
+    box-shadow: 0 8px 24px rgba(37,45,61,.055), 0 1px 3px rgba(37,45,61,.06);
   }
-  .btn-ext::after { content: '\2197'; color: #788498; }
-  .btn-ext:hover { color: #af4600; border-color: #ffae74; transform: translateY(-2px); }
+  .tool-links::before {
+    content: ''; position: absolute; top: 50%; left: 18px; right: 18px;
+    height: 1px; background: #e9ecf0;
+  }
+  .btn-ext {
+    display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 10px;
+    font-size: 14px; font-weight: 600; color: #293345;
+    border-radius: 13px; text-decoration: none; transition: background .18s, transform .16s;
+  }
+  .btn-ext svg {
+    flex: none; width: 34px; height: 34px; padding: 7px; border-radius: 11px;
+    color: var(--icon); background: var(--tint); fill: none; stroke: currentColor;
+    stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+    transition: background .18s, color .18s, transform .18s;
+  }
+  .btn-ext:focus-visible { outline: 2px solid var(--icon); outline-offset: 1px; }
+  .btn-ext:is(:active,:focus-visible) { background: var(--tint); }
+  @media (hover: hover) {
+    .btn-ext:hover { background: var(--tint); }
+    .btn-ext:hover svg { background: var(--icon); color: white; transform: translateY(-1px); }
+  }
+  .btn-ext:active { transform: scale(.97); }
+  @media (min-width: 961px) and (max-width: 1140px), (max-width: 600px) {
+    .btn-ext { padding-inline: 6px; gap: 6px; font-size: 13px; }
+    .btn-ext svg { width: 30px; height: 30px; padding: 6px; border-radius: 9px; }
+  }
 
   #enterBtn {
     position: relative; overflow: hidden;
@@ -457,9 +478,13 @@
     .stats { flex-wrap: wrap; gap: 18px 26px; }
     .devices { height: 400px; transform: scale(.9); }
     .chip.c2, .chip.c4 { display: none; }
-    #enterBtn, .btn-ext { width: 100%; }
-    .cta-row { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
-    .btn-ext { padding: 0 9px; font-size: clamp(12px,3.25vw,14px); }
+    #enterBtn { width: 100%; }
+    .tool-links {
+      grid-template-columns: .94fr 1.06fr; margin-top: 16px;
+      padding: 5px; gap: 4px; border-radius: 17px;
+    }
+    .tool-links::before { display: none; }
+    .btn-ext { font-size: clamp(12px,3.5vw,14px); }
     .eyebrow { letter-spacing: .16em; font-size: 10px; }
     .brand small { letter-spacing: .08em; }
     .live { gap: 6px; font-size: 10px; }
@@ -472,6 +497,11 @@
     .s-watch, .s-band { width: 28%; }
     .s-buds { width: 40%; }
     .cta-hint { display: none; }
+  }
+
+  @media (max-width: 350px) {
+    .btn-ext { padding-inline: 3px; gap: 5px; }
+    .btn-ext svg { width: 26px; height: 26px; padding: 5px; }
   }
 
   /* ============ 减少动态 ============ */
@@ -549,14 +579,35 @@
 
       <div class="cta-row">
         <button id="enterBtn" type="button">进入数据工作台</button>
-        <a class="btn-ext" href="https://atomic-video-studio-50516.app.workbuddy.host/?sharecode=DYHJIKYVG6">视频工作台</a>
-        <a class="btn-ext" href="https://prompt-optimizer-13623.app.workbuddy.host/?sharecode=KR4CBBEXHI">提示词优化工作台</a>
-        <a class="btn-ext" href="https://ffmpeg-probe-16667.app.workbuddy.host/?sharecode=2UDKCPLKWZ">直播复盘工作台</a>
-        <a class="btn-ext" href="https://xiaomi-exam.top/">exam-工作台</a>
-        <a class="btn-ext" href="https://douyin-ecom-training.app.workbuddy.host/?sharecode=SOSCO47N2C">运营培训手册</a>
-        <a class="btn-ext" href="https://sales-40217.app.workbuddy.host/?sharecode=RHNQ5AYEOU">每日销售占比</a>
         <span class="cta-hint">或按 <kbd>Enter</kbd></span>
       </div>
+
+      <nav class="tool-links" aria-label="常用工具">
+        <a class="btn-ext" href="https://atomic-video-studio-50516.app.workbuddy.host/?sharecode=DYHJIKYVG6" style="--icon:#e9610a; --tint:#fff0e4">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 5-3h1v10h-1l-5-3z"/></svg>
+          视频工作台
+        </a>
+        <a class="btn-ext" href="https://prompt-optimizer-13623.app.workbuddy.host/?sharecode=KR4CBBEXHI" style="--icon:#7952d7; --tint:#f0ebff">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 18 12-12 3 3-12 12H3zM12 9l3 3M6 3v5M3.5 5.5h5M18 14v6M15 17h6M20 2v3M18.5 3.5h3"/></svg>
+          提示词优化工作台
+        </a>
+        <a class="btn-ext" href="https://ffmpeg-probe-16667.app.workbuddy.host/?sharecode=2UDKCPLKWZ" style="--icon:#2671d8; --tint:#e7f1ff">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/><path d="m10 8 6 4-6 4z" stroke="none" fill="currentColor"/></svg>
+          直播复盘工作台
+        </a>
+        <a class="btn-ext" href="https://xiaomi-exam.top/" style="--icon:#16877b; --tint:#e0f6f0">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8.5 14l2.5 2.5 5-5"/></svg>
+          exam-工作台
+        </a>
+        <a class="btn-ext" href="https://douyin-ecom-training.app.workbuddy.host/?sharecode=SOSCO47N2C" style="--icon:#c67a0b; --tint:#fff3d8">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>
+          运营培训手册
+        </a>
+        <a class="btn-ext" href="https://sales-40217.app.workbuddy.host/?sharecode=RHNQ5AYEOU" style="--icon:#cf4b68; --tint:#ffeaf0">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a9 9 0 1 0 11 11H10zM14 2v8h8a9 9 0 0 0-8-8z"/></svg>
+          每日销售占比
+        </a>
+      </nav>
     </div>
 
     <div class="devices" id="devices" aria-hidden="true">
