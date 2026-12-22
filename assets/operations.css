@@ -154,3 +154,8 @@
   #stripBars.dense { min-width: 840px; margin-inline: 14px; }
   #stripBars.dense button:nth-last-child(3n+1) span { display: block; }
 }
+
+#separateToday { margin: 10px 0 14px; }
+#separateToday summary { cursor: pointer; color: #425571; font-size: 13px; font-weight: 600; }
+#separateToday .report-table { margin-top: 8px; }
+#separateTrend { margin: 8px 0; font-size: 13px; color: #536682; }

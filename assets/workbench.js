@@ -161,10 +161,15 @@ async function loadSalesStrip(stats) {
   }
   function draw() {
     const key = field === 'total_orders' ? 'orders' : 'revenue';
-    const rows = recent.slice(-Number(windowSize.value)).map(day => ({
-      date: day.date,
-      values: paired ? ['我司','良米'].map(team => day.type_summary?.[team]?.[key]) : [day[field]]
-    }));
+    const rows = recent.slice(-Number(windowSize.value)).map(day => {
+      if (!paired) return {date:day.date, values:[day[field]]};
+      const {teams} = SalesComparison.summary(day);
+      return {
+        date: day.date,
+        values: ['我司','良米'].map(team => teams[team]?.[key]),
+        separate: SalesComparison.names.map(name => SalesComparison.room(day,name)?.[key])
+      };
+    });
     const max = Math.max(1, ...rows.flatMap(r => r.values).filter(Number.isFinite));
     const showLatest = rows.length > 15 && !bars.classList.contains('dense');
     bars.replaceChildren();
@@ -174,8 +179,10 @@ async function loadSalesStrip(stats) {
       bars.querySelector('.current')?.classList.remove('current');
       button.classList.add('current');
       value.textContent = button.dataset.label;
+      get('separateTrend').hidden = !paired;
+      get('separateTrend').textContent = button.dataset.separate;
     }
-    rows.forEach(({date,values},index) => {
+    rows.forEach(({date,values,separate},index) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.date = date;
@@ -183,7 +190,9 @@ async function loadSalesStrip(stats) {
       button.dataset.label = dateText + '  ' + (paired
         ? '我司 ' + fmt(values[0]) + '  /  良米 ' + fmt(values[1])
         : fmt(values[0]));
-      button.setAttribute('aria-label', button.dataset.label + (picking ? '，选作对比日期' : '，查看销售明细'));
+      button.dataset.separate = paired
+        ? '我司单列 · 官方智能设备 ' + fmt(separate[0]) + '  /  智能设备旗舰店 ' + fmt(separate[1]) : '';
+      button.setAttribute('aria-label', button.dataset.label + ' ' + button.dataset.separate + (picking ? '，选作对比日期' : '，查看销售明细'));
       for (const n of values) {
         const bar = document.createElement('i');
         bar.style.height = (100 * (n || 0) / max) + '%';

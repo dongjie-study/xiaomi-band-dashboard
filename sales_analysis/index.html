@@ -21,6 +21,7 @@
 </script>
 <link rel="stylesheet" href="../common.css">
 <link rel="stylesheet" href="../theme.css">
+<script src="../assets/sales-comparison.js?v=20261222a"></script>
 <script src="./chart.umd.min.js"></script>
 <script>if(!window.Chart){document.write('<scr'+'ipt src="chart.umd.min.js"></scr'+'ipt>')}</script>
 <style>
@@ -416,7 +417,7 @@ return;
       <button class="provider-toggle-all" id="providerToggleAll" onclick="toggleAllProviders()">全部收起</button>
     </div>
     <div class="provider-hint" style="margin-bottom:12px;">
-      按直播间归属的服务商分组，汇总当日各直播间订单与销售额。点击服务商行可展开/收起其直播间明细。
+      点击服务商行展开明细。两间智能设备直播间归属我司，单独列示，不参与良米对比及份额计算。全平台合计沿用原报表，单列数据请勿重复加总。
     </div>
     <div class="provider-wrap" style="overflow-x:auto;">
       <table class="provider-table" id="providerTable">
@@ -575,6 +576,7 @@ return;
   <!-- 每日数据总结分析模块 -->
   <div class="daily-summary-module" id="dailySummaryModule">
     <h2>每日数据总结分析（全平台历史总览）</h2>
+    <p class="provider-hint">团队趋势与份额不含我司单列的两间智能设备直播间。总订单保留全平台原始统计。</p>
 
     <!-- 今日数据洞察 -->
     <div class="summary-box" id="todayInsights" style="margin-bottom:20px;border:2px solid #FFD700;background:linear-gradient(135deg,#fffdf0 0%,#fff 100%);"></div>
@@ -1012,9 +1014,11 @@ function renderServiceProvider(d) {
   }
   section.style.display = '';
 
+  const comparable = SalesComparison.summary(d).orders;
   // 按团队（服务商）分组直播间
   const groups = {};
   roomNames.forEach(function(rn) {
+    if (SalesComparison.isSeparate(rn)) return;
     const r = rooms[rn];
     const t = r.type || '良米';
     if (!groups[t]) groups[t] = { rooms: [], orders: 0, revenue: 0 };
@@ -1038,7 +1042,7 @@ function renderServiceProvider(d) {
     const g = groups[t];
     const color = TEAM_COLORS[t] || '#94a3b8';
     const provider = SERVICE_PROVIDER[t] || t;
-    const share = totalOrders > 0 ? (g.orders / totalOrders * 100) : 0;
+    const share = comparable > 0 ? (g.orders / comparable * 100) : 0;
     const ap = g.orders > 0 ? (g.revenue / g.orders) : 0;
     const barW = maxRev > 0 ? (g.revenue / maxRev * 100) : 0;
     const pid = 'prov-' + idx;
@@ -1083,10 +1087,18 @@ function renderServiceProvider(d) {
     '<td class="num hide-sm">' + roomNames.length + '</td>' +
     '<td class="num">' + totalOrders.toLocaleString() + '</td>' +
     '<td class="num">' + formatCurrency(d.total_revenue) + '</td>' +
-    '<td class="num">100%</td>' +
+    '<td class="num">—</td>' +
     '<td class="num hide-sm">' + formatCurrency(d.avg_price) + '</td>' +
   '</tr>';
 
+  for (const name of SalesComparison.names) {
+    const record = SalesComparison.room(d, name);
+    html += '<tr class="separate-room"><td>' + name + '（我司单列）</td>' +
+      '<td class="num hide-sm">—</td><td class="num">' + (record ? record.orders.toLocaleString() : '无记录') + '</td>' +
+      '<td class="num">' + (record ? '¥' + record.revenue.toLocaleString('zh-CN') : '—') + '</td>' +
+      '<td class="num">—</td><td class="num hide-sm">' +
+      (record?.orders ? formatCurrency(record.revenue / record.orders) : '—') + '</td></tr>';
+  }
   document.getElementById('providerTbody').innerHTML = html;
   updateToggleAllLabel();
 }
@@ -1417,7 +1429,7 @@ let shareChart = null;
 // 从 type_summary 读取某团队某天的订单数（缺省返回 0）
 function getTeamOrders(entry, team) {
   if (!entry || !entry.type_summary || !entry.type_summary[team]) return 0;
-  return entry.type_summary[team].orders || 0;
+  return SalesComparison.summary(entry).teams[team].orders || 0;
 }
 
 // 从 type_summary 提取我方/竞对数据，兼容新旧格式
@@ -1425,7 +1437,7 @@ function getTeamOrders(entry, team) {
 // 新格式: {'我司': {...}, '机械空间': {...}, '纵横': {...}, '良米': {...}, '凝云': {...}}
 function getOurCompData(entry) {
   if (!entry || !entry.type_summary) return { ourOrders: 0, compOrders: 0, ourRevenue: 0, compRevenue: 0, ourRooms: 0, compRooms: 0 };
-  var ts = entry.type_summary;
+  var ts = SalesComparison.summary(entry).teams;
   // 旧格式兼容
   if (ts['我方'] || ts['竞对']) {
     return {
@@ -1948,12 +1960,12 @@ function renderTodayInsights() {
   const dateLabel = today.date;
 
   // Team totals
-  const typeSummary = today.type_summary || {};
+  const {teams:typeSummary, orders:comparable} = SalesComparison.summary(today);
   const our = typeSummary['我司'] || {orders:0, revenue:0, avg_price:0, rooms:0};
   const jx = typeSummary['机械空间'] || {orders:0, revenue:0, avg_price:0, rooms:0};
   const zh = typeSummary['纵横'] || {orders:0, revenue:0, avg_price:0, rooms:0};
   const lm = typeSummary['良米'] || {orders:0, revenue:0, avg_price:0, rooms:0};
-  const share = today.total_orders > 0 ? (our.orders / today.total_orders * 100).toFixed(1) : 0;
+  const share = comparable > 0 ? (our.orders / comparable * 100).toFixed(1) : 0;
 
   // Yesterday comparison
   let dodHtml = '';
@@ -1971,7 +1983,7 @@ function renderTodayInsights() {
   const rooms = today.rooms || {};
   const roomSorted = Object.entries(rooms).sort((a,b) => b[1].revenue - a[1].revenue);
   const topRoom = roomSorted[0];
-  const topOurRoom = roomSorted.filter(([n]) => rooms[n].type === '我司')[0];
+  const topOurRoom = roomSorted.filter(([n]) => !SalesComparison.isSeparate(n) && rooms[n].type === '我司')[0];
 
   // Top products
   const prodSorted = Object.entries(today.products || {}).sort((a,b) => b[1].orders - a[1].orders);
@@ -1983,7 +1995,7 @@ function renderTodayInsights() {
   const peakHours = hourSorted.slice(0, 3);
 
   // Our rooms detail
-  const ourRooms = Object.entries(rooms).filter(([n, r]) => r.type === '我司').sort((a,b) => b[1].orders - a[1].orders);
+  const ourRooms = Object.entries(rooms).filter(([n, r]) => !SalesComparison.isSeparate(n) && r.type === '我司').sort((a,b) => b[1].orders - a[1].orders);
   const ourRoomsList = ourRooms.map(([n, r]) => `<strong>${n}</strong>(${r.orders}单/¥${Math.round(r.revenue).toLocaleString()})`).join('、');
 
   // Competitor strength
@@ -2016,6 +2028,12 @@ function renderTodayInsights() {
   html += '<div style="font-size:12px;color:#64748b;margin-bottom:4px;">🏪 我司直播间</div>';
   html += '<div style="font-size:13px;line-height:1.8;">';
   html += ourRoomsList || '无';
+  html += '<div style="margin-top:8px;color:#475569;">我司单列（不参与良米对比）</div>';
+  for (const name of SalesComparison.names) {
+    const record = SalesComparison.room(today, name);
+    html += '<div>' + name + ' · ' + (record
+      ? record.orders.toLocaleString() + '单 / ¥' + record.revenue.toLocaleString('zh-CN') : '无记录') + '</div>';
+  }
   html += '</div></div>';
 
   html += '</div>';

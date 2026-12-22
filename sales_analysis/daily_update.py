@@ -27,7 +27,11 @@ RECENT_DAYS = 30
 HOURLY_DIR = os.path.join(DATA_DIR, 'hourly')
 
 
-def load_and_clean(filepath):
+# 仍属我司，但不参加与良米的对比。与 assets/sales-comparison.js 按完整名称匹配。
+SEPARATE_SALES_ROOMS = {'小米官方智能设备直播间', '小米智能设备旗舰店直播间'}
+
+
+def load_and_clean(filepath, *, separate=None):
     """
     Load and clean an Excel file of live stream orders.
 
@@ -36,6 +40,7 @@ def load_and_clean(filepath):
 
     Args:
         filepath: Path to Excel file.
+        separate: 可选列表，收集单列直播间的已支付记录，不混入常规日报。
 
     Returns:
         Cleaned DataFrame with columns: product, price, time, room, type,
@@ -82,10 +87,15 @@ def load_and_clean(filepath):
     df['hour'] = df['time'].dt.hour
     df['product_short'] = df['product'].apply(shorten_product)
     df['room'] = df['room'].astype(str).str.strip()
+    # 在忽略名单生效前提取两间，维持原有全店和团队的统计范围。
+    mask = df['room'].isin(SEPARATE_SALES_ROOMS)
+    if separate is not None and mask.any():
+        separate.append(df.loc[mask & df['date'].notna(), ['date', 'room', 'price']])
+    df = df[~mask]
     # 忽略不入库的直播间（归属未定）
     df = df[~df['room'].isin(IGNORED_ROOMS)]
     # 关键字忽略（如：凡名称含「平板」的直播间一律不入库）
-    if IGNORED_ROOM_KEYWORDS:
+    if IGNORED_ROOM_KEYWORDS and not df.empty:
         df = df[~df['room'].map(lambda s: any(k in s for k in IGNORED_ROOM_KEYWORDS))]
     # Classify by room name into teams
     df['type'] = df['room'].apply(classify_room)
@@ -360,12 +370,24 @@ def print_comparison(today, yesterday=None):
     print("=" * 70)
 
 
+def summarize_separate(parts, date):
+    if not parts:
+        return {}
+    rows = pd.concat(parts, ignore_index=True)
+    rows = rows[rows['date'].astype(str) == date]
+    return {
+        name: {'type': '我司', 'orders': len(group), 'revenue': float(round(group['price'].sum(), 2))}
+        for name, group in rows.groupby('room')
+    }
+
+
 def update(filepath, our_filepath=None):
+    separate = []
     if our_filepath:
         print(f"Loading data source 1: {filepath}")
-        df1 = load_and_clean(filepath)
+        df1 = load_and_clean(filepath, separate=separate)
         print(f"Loading data source 2: {our_filepath}")
-        df2 = load_and_clean(our_filepath)
+        df2 = load_and_clean(our_filepath, separate=separate)
         df = pd.concat([df1, df2], ignore_index=True)
         # Fill missing dates from available time data
         valid_dates = df['date'].dropna()
@@ -386,11 +408,13 @@ def update(filepath, our_filepath=None):
         print(f"  我司: {n_our_orders}单/{n_our_rooms}室 | 机械空间: {n_jixie_orders}单/{n_jixie}室 | 纵横: {n_zongheng_orders}单/{n_zongheng}室 | 良米: {n_liangmi_orders}单/{n_liangmi}室")
     else:
         print(f"Loading: {filepath}")
-        df = load_and_clean(filepath)
+        df = load_and_clean(filepath, separate=separate)
     # 硬护栏（2026-09-26）：首行若是「待支付」等无支付时间的订单，date 会解析成 NaT，
     # summarize_day 取第一行日期落库 → history 出现 date='NaT' 的脏记录，
     # 进度表 load_daily 静默跳过 → 无声少一天（原靠流程第 3 步人工自校验发现，见交接说明 10.1）。
     # 正常数据（首行有支付时间）不受此判断影响。
+    if df.empty:
+        sys.exit('没有可入库的常规订单，未覆盖现有日报。')
     head_date = str(df['date'].iloc[0])
     if head_date == 'NaT':
         sys.exit(
@@ -399,6 +423,11 @@ def update(filepath, our_filepath=None):
         )
 
     today = summarize_day(df)
+    separate_rooms = summarize_separate(separate, today['date'])
+    if separate_rooms:
+        today['separate_rooms'] = separate_rooms
+        for name, row in separate_rooms.items():
+            print(f"  我司单列（不参与良米对比）{name}: {row['orders']} 单 / ¥{row['revenue']:.2f}")
 
     # Load history and compare
     history = load_history()

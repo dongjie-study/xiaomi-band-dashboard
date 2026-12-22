@@ -104,13 +104,27 @@
   }
 
   const teams=['我司','良米'];
+  const scope=window.SalesComparison;
+  const rule='我司与良米对比及占比均剔除两间智能设备直播间，全店保留原报表合计。';
+  function separateTable(periods) {
+    const rows=[['我司单列直播间','时段','有记录天数','订单','销售额（元）']];
+    for(const name of scope.names) {
+      for(const [label,days] of periods) {
+        const data=scope.separate(days,name);
+        rows.push([name,label,(data?.days || 0)+' / '+days.length,data?.orders ?? '无记录',data?.revenue ?? '无记录']);
+      }
+    }
+    return rows;
+  }
   function summary(rows) {
     const orders=sum(rows,r=>r.total_orders);
     const result = {orders, revenue:sum(rows,r=>Math.round(r.total_revenue*100))/100};
+    const eligible=rows.map(scope.summary);
+    const denominator=sum(eligible,r=>r.orders);
     for (const team of teams) {
-      const n=sum(rows,r=>r.type_summary?.[team]?.orders || 0);
-      result[team]={orders:n, revenue:sum(rows,r=>Math.round((r.type_summary?.[team]?.revenue || 0)*100))/100,
-        share:orders?100*n/orders:null};
+      const n=sum(eligible,r=>r.teams[team]?.orders || 0);
+      result[team]={orders:n, revenue:sum(eligible,r=>Math.round((r.teams[team]?.revenue || 0)*100))/100,
+        share:denominator?100*n/denominator:null};
     }
     return result;
   }
@@ -145,9 +159,12 @@
       block.append(text('span',name),text('strong',value),text('small','较前日 '+delta));
       el('opsKpi').append(block);
     }
+    const separateToday=separateTable([[today.date,[today]]]);
+    el('separateToday').append(table(separateToday));
+    el('separateToday').open=scope.names.some(name=>scope.room(today,name));
     const notes=[gap===0?'我司与良米订单持平。':'我司比良米'+(gap>0?'多 ':'少 ')+number(Math.abs(gap))+' 单。'];
-    if (diff!=null && diff<0 && old.orders<company.orders) notes.push('我司订单增长，但增速低于全店。');
-    const drops=Object.entries(today.rooms).filter(([name,r])=>r.type==='我司' && prev?.rooms[name]?.type==='我司')
+    if (diff!=null && diff<0 && old.orders<company.orders) notes.push('我司订单增长，但增速低于参与对比的渠道整体。');
+    const drops=Object.entries(today.rooms).filter(([name,r])=>!scope.isSeparate(name) && r.type==='我司' && prev?.rooms[name]?.type==='我司')
       .map(([name,r])=>[name,growth(r.orders,prev.rooms[name].orders)])
       .filter(([,rate])=>rate!=null && rate<=-20).sort((a,b)=>a[1]-b[1]);
     el('brief').textContent=notes.join(' ');
@@ -198,12 +215,12 @@
       for(const team of ['全店',...teams]) {
         const x=team==='全店'?a:a[team], y=team==='全店'?b:b[team];
         teamsTable.push([team,x.orders,y.orders,change(growth(x.orders,y.orders)),x.revenue,y.revenue,
-          pct(team==='全店'?100:x.share),pct(team==='全店'?100:y.share)]);
+          team==='全店'?'—':pct(x.share),team==='全店'?'—':pct(y.share)]);
       }
       function byProduct(days) {
         const products=new Map();
-        for(const day of days) for(const room of Object.values(day.rooms)) {
-          if(!teams.includes(room.type)) continue;
+        for(const day of days) for(const [name,room] of Object.entries(day.rooms)) {
+          if(scope.isSeparate(name) || !teams.includes(room.type)) continue;
           for(const [label,item] of Object.entries(room.products || {})) {
             if (!products.has(label)) products.set(label,{'我司':0,'良米':0});
             products.get(label)[room.type]+=item.orders;
@@ -217,8 +234,9 @@
         return [name,x?.['我司']||0,x?.['良米']||0,(x?.['我司']||0)-(x?.['良米']||0),y?.['我司']||0,y?.['良米']||0];
       }).sort((a,b)=>b[1]+b[2]-a[1]-a[2]);
       const productTable=[['商品','我司订单','良米订单','我司领先单数','对比期我司','对比期良米'],...items];
-      const caption='本期 '+values[0]+' 至 '+values[1]+'（'+a.rows.length+' 天），对比期 '+values[2]+' 至 '+values[3]+'（'+b.rows.length+' 天）。按区间合计，含商品卡，份额以全店订单为分母。';
-      comparison={caption,teamsTable,productTable};
+      const caption='本期 '+values[0]+' 至 '+values[1]+'（'+a.rows.length+' 天），对比期 '+values[2]+' 至 '+values[3]+'（'+b.rows.length+' 天）。按区间合计，含商品卡。'+rule;
+      const separate=separateTable([['本期',a.rows],['对比期',b.rows]]);
+      comparison={caption,teamsTable,productTable,separate};
       const tools=text('div','');
       tools.className='product-tools';
       const search=document.createElement('input');
@@ -248,7 +266,7 @@
         for(const [i,period] of [a,b].entries()) for(const day of period.rows) {
           for(const [room,record] of Object.entries(day.rooms)) {
             const orders=record.products?.[name]?.orders;
-            if(!orders || !teams.includes(record.type)) continue;
+            if(!orders || scope.isSeparate(room) || !teams.includes(record.type)) continue;
             const id=record.type+'|'+room;
             if(!rooms.has(id)) rooms.set(id,{team:record.type,room,counts:[0,0],date:day.date});
             const row=rooms.get(id);
@@ -295,7 +313,8 @@
       }
       search.oninput=sort.onchange=listProducts;
       listProducts();
-      periodResult.replaceChildren(text('p',caption),table(teamsTable),text('h3','商品订单对比'),tools,
+      periodResult.replaceChildren(text('p',caption),table(teamsTable),
+        text('h3','我司单列 · 不参与良米对比'),table(separate),text('h3','商品订单对比'),tools,
         text('p','点商品看渠道贡献，点出单日期联查。Excel 包含两期全部商品。'),products,detail);
     }
     async function runComparison() {
@@ -384,14 +403,14 @@
         if(token!==roomToken) return;
         const sales=history.find(d=>d.date===date);
         const entry=traffic.find(d=>d.date===date);
-        const names=[...new Set([...Object.keys(sales?.rooms||{}),...entry?.rooms||[],
+        const names=[...new Set([...Object.keys(sales?.rooms||{}),...Object.keys(sales?.separate_rooms||{}),...entry?.rooms||[],
           ...(anchor?.records[date]||[]).map(r=>anchor.room_names[r.roomId]).filter(Boolean)])];
         // 切日期时保留所选直播间；当天缺报不自动跳到另一间。
         const last=picker.value;
         if(last && !names.includes(last)) names.unshift(last);
         picker.replaceChildren(...names.map(name=>new Option(name,name)));
         picker.value=last || names.find(n=>sales?.rooms[n]?.type==='我司') || names[0] || '';
-        const name=picker.value, room=sales?.rooms[name];
+        const name=picker.value, room=scope.room(sales,name);
         let report=null, trafficError=false;
         if(entry?.rooms.includes(name)) {
           const path='traffic_analysis/reports/'+date.slice(0,4)+'/'+date+'/'+encodeURIComponent(name)+'.json';
@@ -400,7 +419,7 @@
         if(token!==roomToken) return;
         const metrics=report?.totals, gsv=roomGsv(date,name);
         const display=[
-          ['订单',room?number(room.orders)+' 单 · '+money(room.revenue):salesError?'销售加载失败':'暂无销售记录','sales',room],
+          ['订单',room?number(room.orders)+' 单 · '+money(room.revenue):salesError?'销售加载失败':'暂无销售记录','sales',sales?.rooms[name]],
           ['流量',metrics?'观看 '+number(metrics.views)+' 次 · 支付 '+money(metrics.paid_amount):
             trafficError?'流量加载失败':trafficInfo.disabled?trafficInfo.textContent:'暂无流量记录','traffic',metrics],
           ['主播业绩',gsv==null?(anchor?'暂无业绩记录':anchorInfo.textContent):'GSV '+money(gsv)+'（未扣退款）','performance',gsv!=null]
@@ -434,7 +453,7 @@
       const request=roomToken;
       ensureHistory(latest.at(-1)).then(()=>{
         if(request!==roomToken) return;
-        const date=latest.find(v=>history.find(d=>d.date===v)?.rooms[name]);
+        const date=latest.find(v=>scope.room(history.find(d=>d.date===v),name));
         if(date){day.value=date;lookup();}
         else el('opsStatus').textContent='当前直播间暂无三项数据齐全的日期。';
       }).catch(()=>el('opsStatus').textContent='暂时无法加载销售历史。');
@@ -461,7 +480,7 @@
       element.onclick=()=>{
         const names=element===anchorInfo
           ? (anchor.records[date]||[]).map(row=>anchor.room_names[row.roomId]).filter(Boolean)
-          : element===trafficInfo ? traffic.find(d=>d.date===date)?.rooms||[] : Object.keys(today.rooms);
+          : element===trafficInfo ? traffic.find(d=>d.date===date)?.rooms||[] : Object.keys({...today.rooms,...today.separate_rooms});
         const room=names.includes(picker.value)?picker.value:names.find(n=>n==='小米官方手环直播间')||names[0];
         openRoom(date,room);
       };
@@ -512,7 +531,9 @@
       const sheets={'经营简报':[['销售日期',today.date],['指标','数值','较前日'],...kpis,
         ['经营提示',notes[0]],...notes.slice(1).map(n=>[n]),['订单降幅达到 20% 的渠道','较前日'],...drops.map(([name,n])=>[name,change(n)]),
         ['数据更新',...[...sources.children].map(item=>item.textContent)]]};
+      sheets['我司单列']=[[rule],...separateToday];
       if(!el('compare').hidden){
+        sheets['我司单列']=[[comparison.caption],...comparison.separate];
         sheets['区间对比']=[[comparison.caption],...comparison.teamsTable];
         sheets['商品对比']=[[comparison.caption],...comparison.productTable];
       }
@@ -529,6 +550,7 @@
           const sheet=XLSX.utils.aoa_to_sheet(rows);
           sheet['!cols']=Array.from({length:Math.max(...rows.map(r=>r.length))},(_,i)=>({wch:i===0?38:i===3?48:28}));
           if(title==='经营简报') sheet['!merges']=[XLSX.utils.decode_range('B7:D7')];
+          if(title==='我司单列') sheet['!merges']=[XLSX.utils.decode_range('A1:E1')];
           if(title.includes('对比')) sheet['!merges']=[XLSX.utils.decode_range('A1:F1')];
           XLSX.utils.book_append_sheet(wb,sheet,title);
         }

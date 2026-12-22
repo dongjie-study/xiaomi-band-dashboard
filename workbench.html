@@ -675,7 +675,7 @@
   }
 </style>
 <link rel="stylesheet" href="assets/workbench.css?v=20261220">
-<link rel="stylesheet" href="assets/operations.css?v=20261221a">
+<link rel="stylesheet" href="assets/operations.css?v=20261222a">
 </head>
 <body>
 
@@ -738,6 +738,9 @@
         <div class="ops-head"><h2>我司经营简报</h2><div id="freshness"></div></div>
         <div id="opsKpi"></div>
         <p id="brief"></p>
+        <details id="separateToday">
+          <summary>我司单列直播间 · 不参与良米对比</summary>
+        </details>
         <div class="ops-buttons">
           <button data-panel="compare" aria-expanded="false">区间与竞对对比</button>
           <button data-panel="rooms" aria-expanded="false">直播间联查</button>
@@ -798,6 +801,7 @@
           </div>
           <button type="button" id="pickDates" aria-pressed="false">选两天对比</button>
         </div>
+        <p id="separateTrend" hidden></p>
         <div id="selectionHint" role="status" hidden></div>
         <div class="trend-viewport"><div id="stripBars"></div></div>
       </section>
@@ -834,8 +838,9 @@
 </main>
 
 <script src="sales_analysis/stats_data.js"></script>
-<script src="assets/workbench.js?v=20261221a"></script>
-<script src="assets/operations.js?v=20261221a" defer></script>
+<script src="assets/sales-comparison.js?v=20261222a"></script>
+<script src="assets/workbench.js?v=20261222a"></script>
+<script src="assets/operations.js?v=20261222a" defer></script>
 <script>
 // ============================================================
 // 模块配置 — 从 modules.json 加载，统一管理侧边栏和首页卡片
