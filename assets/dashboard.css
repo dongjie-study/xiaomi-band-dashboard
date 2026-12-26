@@ -53,9 +53,6 @@ body { margin: 0; background: #f4f6f9; font-variant-numeric: tabular-nums; }
   .chart-card h2, .chart-card h3, .daily-summary-module h2, .tf-headline { font-size: 16px; }
   .provider-hint { font-size: 12px; line-height: 1.6; }
   .room-table :is(th,td), .product-table :is(th,td), .provider-table :is(th,td) { padding: 11px 9px; }
-  #roomCardsSection > h2::after {
-    content: "左右滑动查看"; float: right; font-size: 11px; color: #65758a; font-weight: 400;
-  }
   .tf-grid.g4, .tf-grid.g3 { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
   .tf-metric { padding: 12px 10px; }
   .tf-metric .m-value { font-size: clamp(16px,4.7vw,22px); letter-spacing: -.03em; }
@@ -80,4 +77,80 @@ body { margin: 0; background: #f4f6f9; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .tf-metric, .kpi-card { transition: none; }
+}
+
+/* 两个日报使用相同的数字层级和定位列 */
+:is(.sales-view,.traffic-view) {
+  --paper-border: #e1e7ef;
+  color: #192538;
+  background: #f3f5f8;
+}
+.content-body { max-width: 1640px; margin-inline: auto; }
+.content-topbar { box-shadow: 0 4px 15px #314e7210; border-color: var(--paper-border); }
+.content-topbar select { border-color: #dae2eb; color: #24344a; }
+.kpi-card, .chart-card, .tf-card, .summary-box, .tf-status {
+  border-color: var(--paper-border); border-radius: 16px; box-shadow: 0 2px 5px #26344a04;
+}
+.kpi-card .value, .tf-metric .m-value {
+  font-family: 'Segoe UI','Microsoft YaHei',sans-serif; font-weight: 650; letter-spacing: -.025em;
+}
+.kpi-card:first-child .value { color: #ce5200; }
+.chart-card > h2, .chart-card > h3, .tf-card > h3 { margin-top: 0; letter-spacing: 0; font-size: 17px; }
+.room-tools { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between; }
+.room-tools h2 { margin: 0; font-size: 18px; }
+.room-tools select, #roomReset {
+  border: 1px solid #d7e1ed; border-radius: 9px; padding: 7px 9px;
+  color: #354964; background: white; cursor: pointer; font: inherit; font-size: 13px;
+}
+#roomReset:not([hidden]) { background: #fff3e9; color: #ae4600; border-color: #ffdabe; }
+#roomCardsSection { container: rooms / inline-size; }
+.room-tools > div { display:flex; flex-wrap:wrap; gap:6px; }
+.room-table .room-link, button.tf-link {
+  border: none; color: #225d9b; cursor: pointer; text-align: left; font: inherit; font-weight: 600;
+  background: none; padding: 3px 0;
+}
+.room-table .room-link::after { content: " ›"; }
+.room-table .room-link:hover, button.tf-link:hover { color: #bc4900; text-decoration: underline; }
+.room-table tr.picked td { background: #fff3e8; }
+.toggle-btn { color: #9b420c; border-color: #f2d7be; border-radius: 9px; }
+.tf-card .tf-sec { margin-block: 18px 9px; }
+.tf-metric { border-radius: 12px; }
+.tf-metric .m-label, .tf-card .tf-sub, .tf-card .tf-sec .tip { color: #60748d; }
+.tf-headline { line-height: 1.55; }
+.tf-table-wrap, .provider-wrap, .table-pan { overscroll-behavior-inline: contain; }
+@media (max-width:1020px) {
+  .content-topbar select { max-width: 100%; }
+  .sales-view .content-topbar { gap: 8px; }
+  .sales-view .content-topbar h1 { font-size: 15px; }
+}
+@media (max-width: 760px) {
+  .tf-card > h3 { font-size: 15px; }
+  .tf-card .tf-sub { display:block; line-height:1.6; margin:4px 0; }
+  .tf-card .tf-metric { padding: 12px 10px; }
+  .tf-metric .m-label { line-height: 1.5; }
+  .tf-card .tf-grid { align-items:stretch; }
+  .tf-card .tf-sec { column-gap: 5px; }
+  .tf-status { font-size:12px; }
+  .tf-table:not(.mini) :is(td,th):first-child, #tfCompareCard .tf-table :is(td,th):first-child,
+  .room-table :is(td,th):nth-child(2), .provider-table :is(td,th):first-child {
+    position: sticky; left: 0; z-index: 1; background-color: #fff;
+    max-width: 41vw; white-space: normal; overflow-wrap: anywhere;
+    box-shadow: 4px 0 7px -4px #1b365f2b;
+  }
+  #tfCompareCard table.tf-table tr.me td:first-child, .room-table tr.picked td { background: #fff3e8; }
+  .provider-table tr.prow td:first-child { background: #f6f9ff; }
+  .provider-table tr.ours td:first-child { background: #fff7ed; }
+  .room-table :is(td,th):nth-child(2) { min-width: 120px; }
+  .room-table :is(th,td) { padding: 8px; }
+  .room-table th:nth-child(2), .provider-table th:first-child { background-color:#f5f8fc; }
+  .sales-view .content-topbar h1 { font-size:14px; flex:1 0 auto; }
+  .sales-view .content-topbar .back-home { margin-right:auto; }
+  .sales-view .content-topbar #roomSelector { flex-basis: 54%; }
+  #salesDay { margin-left:auto; }
+  .provider-table :is(.r-name,.p-name) { white-space: normal; flex-wrap: wrap; }
+}
+@container rooms (max-width: 650px) {
+  .room-tools h2 { font-size: 16px; }
+  .room-tools select, #roomReset { font-size: 12px; padding: 6px; }
+  .room-tools::after { content: '点击直播间看明细，左右滑动查看更多指标'; width: 100%; color:#64748b; font-size:12px; }
 }

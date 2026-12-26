@@ -159,6 +159,58 @@ async function loadSalesStrip(stats) {
     hint.textContent = active ? '先点本期日期，再点对比日期。' : '';
     bars.querySelector('.chosen')?.classList.remove('chosen');
   }
+  const chartStyles = [...get('chartStyle').querySelectorAll('button')];
+  const plot = get('plot');
+  const lines = get('trendLines');
+  let lineMode = true;
+  const viewport = plot.parentElement;
+  if ('ResizeObserver' in window) {
+    // 旋转手机或收起侧栏时，保留用户正在查看的日期。
+    new ResizeObserver(() => {
+      const current = bars.querySelector('.current');
+      if (!current || !viewport.clientWidth || viewport.scrollWidth <= viewport.clientWidth) return;
+      const edge = current.getBoundingClientRect();
+      const bounds = viewport.getBoundingClientRect();
+      if (edge.left < bounds.left || edge.right > bounds.right) {
+        viewport.scrollLeft += (edge.left + edge.right - bounds.left - bounds.right) / 2;
+      }
+    }).observe(viewport);
+  }
+
+  // SVG 和原来的日期按钮共用坐标，每个点仍可用键盘选日、联查。
+  function drawLines(rows, max) {
+    const paths = lines.querySelector('g');
+    paths.replaceChildren();
+    plot.classList.toggle('line-mode',lineMode);
+    if (!lineMode) return;
+    lines.setAttribute('viewBox','0 0 '+rows.length*100+' 100');
+    function path(d, stroke, fill) {
+      const node = document.createElementNS('http://www.w3.org/2000/svg','path');
+      node.setAttribute('d',d);
+      node.setAttribute('stroke',stroke);
+      node.setAttribute('fill',fill);
+      node.setAttribute('vector-effect','non-scaling-stroke');
+      paths.append(node);
+    }
+    // 缺失数据处断开折线，避免把缺报显示成零单。
+    rows[0].values.forEach((_,series) => {
+      let points=[];
+      function finish() {
+        if (points.length>1) {
+          const line='M'+points.join(' L');
+          if (!paired) path(line+' V100 H'+points[0][0]+' Z','none','url(#salesFill)');
+          path(line,series?'#4377dc':'#fa6900','none');
+        }
+        points=[];
+      }
+      rows.forEach(({values},i) => {
+        if (Number.isFinite(values[series])) points.push([i*100+50,100-values[series]/max*100]);
+        else finish();
+      });
+      finish();
+    });
+  }
+
   function draw() {
     const key = field === 'total_orders' ? 'orders' : 'revenue';
     const rows = recent.slice(-Number(windowSize.value)).map(day => {
@@ -170,11 +222,22 @@ async function loadSalesStrip(stats) {
         separate: SalesComparison.names.map(name => SalesComparison.room(day,name)?.[key])
       };
     });
-    const max = Math.max(1, ...rows.flatMap(r => r.values).filter(Number.isFinite));
+    const peak = Math.max(1, ...rows.flatMap(r => r.values).filter(Number.isFinite));
+    const step = 10 ** Math.max(0,Math.floor(Math.log10(peak/3)));
+    const max = Math.ceil(peak / (3*step)) * 3*step;
     const showLatest = rows.length > 15 && !bars.classList.contains('dense');
+    const scale = get('scale');
+    scale.replaceChildren();
+    for (const n of [max, max*2/3, max/3, 0]) {
+      const mark = document.createElement('span');
+      mark.textContent = n >= 10000 ? (n/10000)+'万' : Math.round(n).toLocaleString('zh-CN');
+      scale.append(mark);
+    }
+    drawLines(rows,max);
     bars.replaceChildren();
     bars.classList.toggle('paired',paired);
     bars.classList.toggle('dense',rows.length>15);
+    plot.classList.toggle('dense',rows.length>15);
     function highlight(button) {
       bars.querySelector('.current')?.classList.remove('current');
       button.classList.add('current');
@@ -195,6 +258,7 @@ async function loadSalesStrip(stats) {
       button.setAttribute('aria-label', button.dataset.label + ' ' + button.dataset.separate + (picking ? '，选作对比日期' : '，查看销售明细'));
       for (const n of values) {
         const bar = document.createElement('i');
+        bar.hidden = !Number.isFinite(n);
         bar.style.height = (100 * (n || 0) / max) + '%';
         button.append(bar);
       }
@@ -229,13 +293,14 @@ async function loadSalesStrip(stats) {
       if (!bars.contains(e.relatedTarget)) highlight(bars.lastElementChild);
     };
     highlight(bars.lastElementChild);
-    if (showLatest) bars.parentElement.scrollLeft = bars.scrollWidth;
+    if (showLatest) viewport.scrollLeft = viewport.scrollWidth;
   }
-  for (const group of [metrics,scopes]) group.forEach(button => {
+  for (const group of [metrics,scopes,chartStyles]) group.forEach(button => {
     button.onclick = () => {
       group.forEach(el => el.setAttribute('aria-pressed', el === button));
       if (group === metrics) field = button.dataset.field;
-      else paired = button === scopes[1];
+      else if (group === scopes) paired = button === scopes[1];
+      else lineMode = button === chartStyles[0];
       draw();
     };
   });

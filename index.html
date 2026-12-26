@@ -504,6 +504,62 @@
     .btn-ext svg { width: 26px; height: 26px; padding: 5px; }
   }
 
+
+  /* 表盘刻度呼应可穿戴设备，沿用原来的四张产品图 */
+  .devices::before, .devices::after {
+    content: ""; position: absolute; left: 50%; top: 50%; aspect-ratio: 1;
+    pointer-events: none; transform: translate(-50%,-50%); border-radius: 50%;
+  }
+  .devices::before {
+    width: min(88%,51vh,488px); border: 1px solid #ffb67d68;
+    box-shadow: inset 0 0 64px #fff9f3, 0 0 0 20px #ffffff38,
+      0 0 0 21px #ffffffad, 0 0 0 46px #fff9f52b, 0 0 0 47px #e5c5b040;
+  }
+  .devices::after {
+    width: min(85%,49vh,470px);
+    background: repeating-conic-gradient(#a347052f 0deg .36deg,transparent .36deg 6deg);
+    mask-image: radial-gradient(closest-side,transparent calc(100% - 11px),black calc(100% - 10px));
+  }
+  .chip { text-decoration: none; font-weight: 600; padding: 9px 15px; }
+  .chip::after { content: " ↗"; color: #98643e; margin-left: 3px; }
+  .chip:is(:hover,:focus-visible) { outline-color: #e05c00; animation-play-state: paused; background: white; }
+  .chip.c4 { left: 39%; top: 3%; }
+  .chip.c3 { bottom: 8%; }
+  .chip.c2 { top: 45%; }
+  .s-hero { width: min(356px,68%); }
+  .hero { overflow: clip; }
+  .brand { flex-wrap: wrap; gap: 10px; }
+  .brand [data-aigc-mark] { font-size: 11px; color: #606b7d; font-weight: 500; padding: 3px 7px; background: #f0f2f5; border-radius: 5px; }
+  @media (min-width:961px) and (max-height:800px) {
+    .hero { padding-block: 22px; }
+    .topbar { padding-block: 12px; }
+    .stats { margin-top: 18px; padding-top: 14px; }
+    .sub { margin-top: 14px; }
+    .cta-row, .tool-links { margin-top: 16px; }
+  }
+  @media (max-width:960px) {
+    .hero { padding-block: 26px 36px; }
+    .devices::before { width: 328px; }
+    .devices::after { width: 310px; }
+    .s-hero { width: min(265px,58%); }
+  }
+  @media (max-width:560px) {
+    .brand [data-aigc-mark] { padding-inline: 4px; }
+    .topbar { padding: 12px 14px; }
+    .brand { gap: 7px; }
+    .live { display: none; }
+    .hero { gap: 18px; }
+    .stats { margin-top: 18px; padding-top: 14px; }
+    .sub { margin-top: 12px; line-height: 1.65; }
+    .cta-row { margin-top: 20px; }
+    .s-hero { width: 54%; }
+    .chip { padding: 7px 10px; font-size: 11px; }
+    .chip.c2,.chip.c4 { display: block; }
+    .chip.c4 { left: 35%; top: 7%; }
+    .devices::before { width: min(90%,300px); }
+    .devices::after { width: min(85%,285px); }
+  }
+
   /* ============ 减少动态 ============ */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -517,7 +573,7 @@
 </style>
 </head>
 <body>
-<p data-aigc-mark="1" style="margin:0 0 8px;font-size:10px;line-height:1.3;color:#6b6560;font-weight:400;">AI生成</p>
+
 
 
 
@@ -550,6 +606,7 @@
         <b>小米可穿戴 · 直播数据中枢</b>
         <small>WEARABLE SALES PLATFORM</small>
       </div>
+      <span data-aigc-mark="1">AI生成</span>
     </div>
     <div class="live">
       <span class="dot" aria-hidden="true"></span>
@@ -610,7 +667,7 @@
       </nav>
     </div>
 
-    <div class="devices" id="devices" aria-hidden="true">
+    <div class="devices" id="devices" role="navigation" aria-label="常用报表">
       <div class="halo"></div>
 
       <!-- 真实产品图（透明底；2026-10-17 由 PNG 降采样转 WebP，原图 PNG 留在本地未删） -->
@@ -631,10 +688,10 @@
         <span class="tag">REDMI BUDS 8S</span>
       </div>
 
-      <span class="chip c1">销售分析</span>
-      <span class="chip c2">业绩分析</span>
-      <span class="chip c3">耳机专报</span>
-      <span class="chip c4">月度总结</span>
+      <a class="chip c1" href="workbench.html?module=sales">销售分析</a>
+      <a class="chip c2" href="workbench.html?module=performance">业绩分析</a>
+      <a class="chip c3" href="耳机专报/耳机销量分析报告.html">耳机专报</a>
+      <a class="chip c4" href="workbench.html?module=monthlySummary">月度总结</a>
     </div>
   </section>
 
@@ -657,7 +714,7 @@
   var direct = /[?&]ws=1\b/.test(location.search);
   var fromWorkbench = false;
   if (ref && ref.indexOf(location.origin) === 0) {
-    fromWorkbench = /workbench\.html$/.test(new URL(ref).pathname);
+    fromWorkbench = /\/workbench(?:\.html)?\/?$/.test(new URL(ref).pathname);
   }
   if (direct || (ref && ref !== location.href && ref.indexOf(location.origin) === 0 && !fromWorkbench)) {
     location.replace('workbench.html');
@@ -699,7 +756,7 @@
       if (i >= lines.length) {
         clearInterval(timer);
         bar.style.width = '100%';
-        setTimeout(finishBoot, 420);
+        setTimeout(finishBoot, 160);
         return;
       }
       var row = document.createElement('div');
@@ -707,7 +764,7 @@
       lineBox.appendChild(row);
       bar.style.width = Math.round(((i + 1) / lines.length) * 100) + '%';
       i++;
-    }, 240);
+    }, 125);
     boot.addEventListener('click', function () { clearInterval(timer); finishBoot(); });
   }
 
@@ -748,7 +805,11 @@
       a: Math.random() * .5 + .15
     });
   }
-  function drawDots() {
+  var lastDraw = 0, dotsFrame;
+  function drawDots(time) {
+    if (document.hidden) return;
+    if (time - lastDraw < 33) { dotsFrame = requestAnimationFrame(drawDots); return; }
+    lastDraw = time;
     ctx.clearRect(0, 0, W, H);
     for (var k = 0; k < dots.length; k++) {
       var p = dots[k];
@@ -760,9 +821,15 @@
       ctx.fillStyle = 'rgba(255,105,0,' + (p.a * .5) + ')';
       ctx.fill();
     }
-    requestAnimationFrame(drawDots);
+    dotsFrame = requestAnimationFrame(drawDots);
   }
-  if (!reduce) drawDots();
+  if (!reduce) {
+    dotsFrame = requestAnimationFrame(drawDots);
+    document.addEventListener('visibilitychange', function () {
+      cancelAnimationFrame(dotsFrame);
+      if (!document.hidden) dotsFrame = requestAnimationFrame(drawDots);
+    });
+  }
 
   /* ---------- 鼠标视差（整体设备台，避免覆盖子元素浮动动画） ---------- */
   var devicesEl = document.getElementById('devices');
@@ -797,12 +864,15 @@
   if (!reduce && window.matchMedia('(pointer:fine)').matches) {
     var glowEl = document.getElementById('cursorGlow');
     var magBtns = Array.prototype.slice.call(document.querySelectorAll('#enterBtn'));
+    var followFrame = 0;
     var mx = -9e4, my = -9e4, gx = -9e4, gy = -9e4, glowOn = false;
     window.addEventListener('mousemove', function (e) {
       mx = e.clientX; my = e.clientY;
       if (!glowOn && glowEl) { glowOn = true; gx = mx; gy = my; glowEl.classList.add('on'); }
+      if (!followFrame) followFrame = requestAnimationFrame(follow);
     });
-    (function follow() {
+    function follow() {
+      followFrame = 0;
       gx += (mx - gx) * .12;
       gy += (my - gy) * .12;
       if (glowEl && glowOn) {
@@ -821,13 +891,18 @@
           btn.style.setProperty('--my', '0px');
         }
       });
-      requestAnimationFrame(follow);
-    })();
+      if (Math.abs(mx-gx) + Math.abs(my-gy) > .3) followFrame = requestAnimationFrame(follow);
+    }
   }
 
   /* ---------- 进入工作台 ---------- */
   var wipe = document.getElementById('wipe');
   var entering = false;
+  window.addEventListener('pageshow', function () {
+    // 从工作台后退时，浏览器可能恢复进入动画的最后一帧。
+    entering = false;
+    wipe.classList.remove('go');
+  });
   function enter() {
     if (entering) return;
     entering = true;
@@ -848,7 +923,7 @@
   });
 })();
 </script>
-<script src="assistant-widget.js?v=3" defer></script>
+<script src="assistant-widget.js?v=20261224a" defer></script>
 <!-- 慢网/离线加速：注册 Service Worker（2026-12-15）。注册失败不影响任何功能 -->
 <script>
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

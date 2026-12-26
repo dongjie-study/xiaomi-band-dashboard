@@ -157,10 +157,25 @@
     for (const [name,value,delta] of kpis) {
       const block=document.createElement('div');
       block.append(text('span',name),text('strong',value),text('small','较前日 '+delta));
+      if (delta.startsWith('+')) block.className='gain';
+      if (delta.startsWith('-')) block.className='loss';
       el('opsKpi').append(block);
     }
+    const combined=company.orders+now['良米'].orders;
+    el('scoreBar').hidden=!combined;
+    if(combined) el('scoreBar').firstElementChild.style.width=company.orders/combined*100+'%';
+    el('orderGap').textContent=gap===0?'订单持平':(gap>0?'我司领先 ':'我司落后 ')+number(Math.abs(gap))+' 单';
+    document.querySelector('.scoreboard').hidden=false;
     const separateToday=separateTable([[today.date,[today]]]);
-    el('separateToday').append(table(separateToday));
+    // 当日单列按直播间独立展示，保留日期与记录天数，点名称可联查。
+    for(const [name,date,days,orders,revenue] of separateToday.slice(1)) {
+      const row=document.createElement('div');
+      const jump=action(name,()=>openRoom(date,name));
+      jump.title='联查 '+date+' · 有记录天数 '+days;
+      row.append(jump,text('span',typeof orders==='number'?number(orders)+' 单':orders),
+        text('strong',typeof revenue==='number'?money(revenue):'—'));
+      el('separateToday').append(row);
+    }
     el('separateToday').open=scope.names.some(name=>scope.room(today,name));
     const notes=[gap===0?'我司与良米订单持平。':'我司比良米'+(gap>0?'多 ':'少 ')+number(Math.abs(gap))+' 单。'];
     if (diff!=null && diff<0 && old.orders<company.orders) notes.push('我司订单增长，但增速低于参与对比的渠道整体。');
@@ -169,13 +184,14 @@
       .filter(([,rate])=>rate!=null && rate<=-20).sort((a,b)=>a[1]-b[1]);
     el('brief').textContent=notes.join(' ');
     if(drops.length) {
-      el('brief').append(' 订单降幅达到 20% 的我司渠道');
+      const alerts=text('div','我司订单降幅达 20% 的渠道');
+      el('brief').append(alerts);
       for(const [name,rate] of drops) {
         const button = action(name+' '+change(rate),()=>{
           openRoom(today.date,name);
         });
         button.title='联查当天的订单、流量和主播业绩';
-        el('brief').append(' ',button);
+        alerts.append(' ',button);
       }
     }
     el('ops').hidden=false;
@@ -370,7 +386,7 @@
       if(name) picker.replaceChildren(new Option(name,name));
       if(el('rooms').hidden) document.querySelector('[data-panel=rooms]').click();
       else lookup();
-      el('rooms').scrollIntoView({block:'nearest'});
+      el('rooms').scrollIntoView({block:'center'});
     }
     function jump(id,name,date) {
       const info=modules[id];
@@ -471,9 +487,11 @@
       if(el('rooms').hidden) returnButton.hidden=true;
       if(!el('compare').hidden && !comparison) runComparison();
       if(!el('rooms').hidden) lookup();
+      if(opening) button.closest('.ops-buttons').scrollIntoView({block:'start'});
     };
     function freshness(label,date,element) {
-      element.textContent=label+' '+(date||'暂不可用');
+      element.textContent=label+' '+(date ? date.slice(5).replace('-','/') : '暂不可用');
+      element.setAttribute('aria-label',label+' '+(date||'暂不可用'));
       element.disabled=!date;
       element.title=date?'联查 '+date+' 的数据':'暂不可用';
       element.classList.toggle('delayed',!date || date<today.date);
@@ -502,7 +520,7 @@
           if(rate==null || rate>-20) return;
           const note=cur.date+' 全店'+label+'较前日下降 '+pct(-rate)+'。';
           notes.push(note);
-          el('brief').append(' '+note);
+          el('brief').append(text('span',note));
         };
         alert('观看次数',views);
         // 转化率沿用流量日报的点击成交口径，不把每次观看订单数当作转化率。

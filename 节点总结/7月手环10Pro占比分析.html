@@ -886,7 +886,7 @@ makeLivePie('chart-live-liangmi', '良米直播间-产品结构', [
         [0,1,265.2],[1,1,207.1],[2,1,78.1],
         [0,0,59.9], [1,0,23.2], [2,0,38.7],
       ],
-      label:{show:true,fontSize:11,fontWeight:600,formatter:function(p){return p.value.toFixed(1);}},
+      label:{show:true,fontSize:11,fontWeight:600,formatter:function(p){return p.value[2].toFixed(1) + (p.value[0] === 2 ? '%' : '');}},
       emphasis:{itemStyle:{shadowBlur:10,shadowColor:'rgba(0,0,0,.3)'}}
     }]
   });

@@ -345,7 +345,7 @@
   @keyframes tfBusyPulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
   @media (max-width: 760px) { .tf-tip { font-size: .72em; } }
 </style>
-<link rel="stylesheet" href="../assets/dashboard.css?v=20261216">
+<link rel="stylesheet" href="../assets/dashboard.css?v=20261224a">
 </head>
 <body class="traffic-view">
 <script>
@@ -816,7 +816,7 @@ function renderCompare(r){
     var relTxt = rel == null ? '—' : ((rel >= 1 ? '+' : '') + ((rel - 1) * 100).toFixed(0) + '%');
     var relCls = rel == null ? '' : (rel >= 1.02 ? 'up' : (rel <= 0.98 ? 'down' : 'flat'));
     return '<tr class="' + (!r.is_all && x.name === r.scope ? 'me' : '') + '">'
-      + '<td class="ch-name"><a class="tf-link" onclick="switchScope(' + JSON.stringify(x.name).replace(/"/g,'&quot;') + ')">' + esc(x.name) + '</a></td>'
+      + '<td class="ch-name"><button type="button" class="tf-link" onclick="switchScope(' + JSON.stringify(x.name).replace(/"/g,'&quot;') + ')">' + esc(x.name) + '</button></td>'
       + '<td>' + fmtInt(x.views) + '</td>'
       + '<td>' + fmtNum(x.view_share, 1) + '%</td>'
       + '<td>' + fmtNum(x.evr, 2) + '%</td>'
@@ -1772,7 +1772,7 @@ window.addEventListener('hashchange', function(){
 <button type="button" id="tfTop" title="回到顶部">↑</button>
 
 <script src="../ux-polish.js" defer></script>
-<script src="../assistant-widget.js?v=3" defer></script>
+<script src="../assistant-widget.js?v=20261224a" defer></script>
 <!-- 慢网/离线加速：注册 Service Worker（2026-12-15）。注册失败不影响任何功能 -->
 <script>
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

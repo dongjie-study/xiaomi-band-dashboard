@@ -372,7 +372,7 @@
   }
 </style>
 <link rel="stylesheet" href="../ux-polish.css">
-<link rel="stylesheet" href="../assets/dashboard.css?v=20261216">
+<link rel="stylesheet" href="../assets/dashboard.css?v=20261224a">
 </head>
 <body class="sales-view">
 <script>
@@ -406,7 +406,18 @@ return;
 
   <!-- 各直播间对比（仅"全部直播间"时显示） -->
   <div class="chart-card full-width" id="roomCardsSection" style="display:none;margin:16px 0;">
-    <h2>各直播间对比</h2>
+    <div class="room-tools">
+      <h2>各直播间对比</h2>
+      <div>
+        <button type="button" id="roomReset" hidden>查看全部</button>
+        <select id="roomSort" aria-label="直播间排名依据">
+          <option value="orders">按订单数排名</option>
+          <option value="revenue">按销售额排名</option>
+          <option value="avg_price">按均价排名</option>
+          <option value="sku">按 SKU 数排名</option>
+        </select>
+      </div>
+    </div>
     <div id="roomCards" class="table-pan" tabindex="0" role="region" aria-label="直播间对比，可横向滚动"></div>
   </div>
 
@@ -963,6 +974,16 @@ function renderKPI(d, prev) {
   container.innerHTML = html;
 }
 
+// 复用顶部直播间选择器，排名与筛选只改变当前视图。
+function selectReportRoom(name) {
+  const select = document.getElementById('roomSelector');
+  select.value = name;
+  switchRoom(name);
+  select.focus({preventScroll:true});
+  window.scrollTo({top:0, behavior:'instant'});
+}
+document.getElementById('roomReset').onclick = () => selectReportRoom('__all__');
+
 function renderRoomCards(d) {
   const rooms = getRooms(d);
   const section = document.getElementById('roomCardsSection');
@@ -975,7 +996,15 @@ function renderRoomCards(d) {
   section.style.display = '';
 
   const totalOrders = d.total_orders;
-  const sorted = rooms.map(r => ({name: r, ...d.rooms[r]})).sort((a, b) => b.orders - a.orders);
+  const sort = document.getElementById('roomSort');
+  const metric = r => sort.value === 'sku' ? Object.keys(r.products).length : r[sort.value];
+  const sorted = rooms.map(r => ({name:r, ...d.rooms[r]})).sort((a,b) => metric(b)-metric(a));
+  document.getElementById('roomReset').hidden = currentRoom === '__all__';
+  sort.onchange = () => {
+    const expanded = cards.querySelector('tbody')?.dataset.expanded === '1';
+    renderRoomCards(d);
+    if (expanded) cards.querySelector('#roomCardsToggle button')?.click();
+  };
 
   cards.innerHTML = '<table class="room-table"><thead><tr>' +
     '<th>排名</th><th>直播间</th><th>团队</th><th>订单数</th><th>销售额</th><th>均价</th><th>SKU数</th><th>销冠产品</th>' +
@@ -989,7 +1018,7 @@ function renderRoomCards(d) {
       return `
     <tr class="${i >= 6 ? 'extra-row' : ''}" style="${i >= 6 ? 'display:none' : ''}">
       <td>${i + 1}</td>
-      <td><strong>${i === 0 ? '👑 ' : ''}${r.name}</strong></td>
+      <td><button type="button" class="room-link" aria-pressed="${currentRoom===r.name}"></button></td>
       <td><span class="team-badge" style="background:${color};">${t}</span></td>
       <td>${r.orders} <span style="color:#64748b;">(${pct}%)</span></td>
       <td>${formatCurrency(r.revenue)}</td>
@@ -1001,6 +1030,12 @@ function renderRoomCards(d) {
     '</tbody></table>' +
     '<div id="roomCardsToggle" style="text-align:center;margin-top:12px;"></div>';
 
+  cards.querySelectorAll('.room-link').forEach((button,i) => {
+    const name = sorted[i].name;
+    button.textContent = name;
+    button.closest('tr').classList.toggle('picked', currentRoom === name);
+    button.onclick = () => selectReportRoom(name);
+  });
   renderToggleButton('roomCards', 'roomCardsToggle', sorted.length, 6, '个直播间');
 }
 
@@ -2512,7 +2547,7 @@ function initDashboard() {
 }
 </script>
 <script src="../ux-polish.js" defer></script>
-<script src="../assistant-widget.js?v=3" defer></script>
+<script src="../assistant-widget.js?v=20261224a" defer></script>
 <!-- 慢网/离线加速：注册 Service Worker（2026-12-15）。注册失败不影响任何功能 -->
 <script>
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

@@ -83,7 +83,11 @@
   + '  transition:opacity .24s,transform .28s cubic-bezier(.34,1.3,.64,1)}'
   + '.panel.show{opacity:1;transform:none;pointer-events:auto}'
   + '@media (max-width:560px){.panel{right:0;bottom:0;width:100%;height:100%;max-height:100%;border-radius:0}'
-  + '  .hello{right:88px;bottom:30px}}'
+  + '  .hello{right:68px;bottom:18px;max-width:calc(100vw - 86px);padding:7px 10px;font-size:12px}'
+  + '  .fab{width:46px;height:46px;right:12px;bottom:14px;font-size:21px}'
+  + '  .panel{inset:0!important;height:100dvh}}'
+  + '@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}'
+  + '.panel:not(.show),.hello:not(.show){visibility:hidden}'
 
   + '.head{background:linear-gradient(135deg,#FF6900,#ff8f4d);color:#fff;padding:13px 14px;'
   + '  display:flex;align-items:center;gap:10px;flex-shrink:0;cursor:grab;user-select:none}'
@@ -439,6 +443,8 @@
   function setOpen(v) {
     open = v;
     panel.classList.toggle('show', v);
+    fab.setAttribute('aria-expanded',String(v));
+    fab.setAttribute('aria-label',v?'关闭数据小管家':'打开数据小管家');
     fab.classList.toggle('open', v);
     $('fabIc').textContent = v ? '✕' : '💬';
     if (v) {
@@ -592,8 +598,16 @@
 
   // 首次访问的引导气泡
   if (!store.get('dg_seen')) {
-    setTimeout(function () { if (!open) { hello.classList.add('show'); fab.classList.add('hasnews'); } }, 2200);
-    setTimeout(function () { hello.classList.remove('show'); store.set('dg_seen', '1'); }, 16000);
+    var idle = true;
+    function reading() { idle = false; hello.classList.remove('show'); }
+    // 操作表格时保持视野，提示只在首页闲置时弹出。
+    document.addEventListener('pointerdown', function(e) {
+      if (!e.composedPath().includes(host)) reading();
+    }, {capture:true, once:true});
+    document.addEventListener('keydown',reading,{once:true});
+    document.addEventListener('scroll',reading,{capture:true, once:true});
+    setTimeout(function () { if (!open && idle) { hello.classList.add('show'); fab.classList.add('hasnews'); } }, 2200);
+    setTimeout(function () { hello.classList.remove('show'); store.set('dg_seen', '1'); }, 6200);
   }
   $('helloX').onclick = function (e) {
     e.stopPropagation();
