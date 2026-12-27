@@ -81,7 +81,8 @@ def flush():
         gsv = round(e_sum, 2)
         rec = OrderedDict([('roomId', cur_id), ('shift', shift), ('anchor', normalize(name)), ('sales', gsv)])
         records.append(rec)
-        if f_val is not None and abs(float(f_val) - e_sum) > 0.005:
+        has_f = f_val is not None and not (isinstance(f_val, str) and not f_val.strip())
+        if has_f and abs(float(f_val) - e_sum) > 0.005:
             anomalies.append({
                 'anchor': name, 'row': r, 'e_sum': round(e_sum, 2),
                 'f': float(f_val), 'diff': round(e_sum - float(f_val), 2),
