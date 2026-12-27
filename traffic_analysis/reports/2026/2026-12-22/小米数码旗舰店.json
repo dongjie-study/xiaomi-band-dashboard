@@ -1,0 +1,921 @@
+{
+ "scope": "小米数码旗舰店",
+ "room": "小米数码旗舰店",
+ "is_all": false,
+ "date": "2026-12-22",
+ "prev_date": "2026-12-21",
+ "generated_at": "2026-12-27 09:31:38",
+ "prev_scope_exists": true,
+ "totals": {
+  "impressions": 527810.0,
+  "views": 9872.0,
+  "interactions": 10815.0,
+  "new_followers": 43.0,
+  "product_impressions": 86560.0,
+  "product_clicks": 4164.0,
+  "paid_orders": 129.0,
+  "paid_amount": 35184.1,
+  "live_duration": 1417.65,
+  "avg_watch_time": "40秒",
+  "qianchuan": 1370.0
+ },
+ "metrics": {
+  "exposure_view_rate": 0.018704,
+  "view_interaction_rate": 1.095523,
+  "interaction_rate": 0.393469,
+  "product_ctr": 0.048105,
+  "click_cvr": 0.03098,
+  "order_per_1000_view": 13.067261,
+  "new_follower_rate": 0.004356,
+  "gpm": 3564.029579,
+  "uv_value": 3.56403,
+  "aov": 272.744961,
+  "qianchuan_roi": 25.681825,
+  "live_duration": 1417.65,
+  "qianchuan": 1370.0,
+  "funnel": [
+   {
+    "key": "impressions",
+    "label": "直播间曝光",
+    "value": 527810.0
+   },
+   {
+    "key": "views",
+    "label": "直播间观看",
+    "value": 9872.0
+   },
+   {
+    "key": "product_impressions",
+    "label": "商品曝光",
+    "value": 86560.0
+   },
+   {
+    "key": "product_clicks",
+    "label": "商品点击",
+    "value": 4164.0
+   },
+   {
+    "key": "paid_orders",
+    "label": "成交订单",
+    "value": 129.0
+   }
+  ],
+  "orders_per_hour": 5.45974,
+  "gmv_per_hour": 1489.116496
+ },
+ "ok_totals": {
+  "impressions": 461734.0,
+  "views": 8758.0,
+  "interactions": 3446.0,
+  "new_followers": 41.0,
+  "product_impressions": 75111.0,
+  "product_clicks": 3882.0,
+  "paid_orders": 117.0,
+  "paid_amount": 31426.59
+ },
+ "source_file": "小米数码旗舰店12.22日流量.xlsx",
+ "source_sheet": "流量趋势",
+ "totals_source": "表内整体行",
+ "anomaly_channels": [
+  "关注",
+  "个人主页&店铺&橱窗"
+ ],
+ "suspect_channels": [
+  "推荐feed"
+ ],
+ "excluded_share": 0.6814,
+ "row_sum_mismatch": {},
+ "dod": [
+  {
+   "key": "impressions",
+   "label": "直播间曝光次数",
+   "unit": "次",
+   "cur": 527810.0,
+   "prev": 528893.0,
+   "chg": -0.002047673158843133,
+   "is_rate": false,
+   "dir": "down"
+  },
+  {
+   "key": "views",
+   "label": "直播间观看次数",
+   "unit": "次",
+   "cur": 9872.0,
+   "prev": 11448.0,
+   "chg": -0.13766596785464713,
+   "is_rate": false,
+   "dir": "down"
+  },
+  {
+   "key": "interactions",
+   "label": "直播间互动次数",
+   "unit": "次",
+   "cur": 10815.0,
+   "prev": 3271.0,
+   "chg": 2.3063283399571994,
+   "is_rate": false,
+   "dir": "up"
+  },
+  {
+   "key": "new_followers",
+   "label": "新增粉丝数",
+   "unit": "人",
+   "cur": 43.0,
+   "prev": 44.0,
+   "chg": -0.022727272727272707,
+   "is_rate": false,
+   "dir": "down"
+  },
+  {
+   "key": "product_impressions",
+   "label": "商品曝光次数",
+   "unit": "次",
+   "cur": 86560.0,
+   "prev": 98017.0,
+   "chg": -0.11688788679514783,
+   "is_rate": false,
+   "dir": "down"
+  },
+  {
+   "key": "product_clicks",
+   "label": "商品点击次数",
+   "unit": "次",
+   "cur": 4164.0,
+   "prev": 5012.0,
+   "chg": -0.169193934557063,
+   "is_rate": false,
+   "dir": "down"
+  },
+  {
+   "key": "paid_orders",
+   "label": "成交订单数",
+   "unit": "单",
+   "cur": 129.0,
+   "prev": 142.0,
+   "chg": -0.09154929577464788,
+   "is_rate": false,
+   "dir": "down"
+  },
+  {
+   "key": "paid_amount",
+   "label": "用户支付金额",
+   "unit": "元",
+   "cur": 35184.1,
+   "prev": 36218.54,
+   "chg": -0.028561062925231195,
+   "is_rate": false,
+   "dir": "down"
+  },
+  {
+   "key": "exposure_view_rate",
+   "label": "曝光→观看率",
+   "unit": "%",
+   "cur": 1.87,
+   "prev": 2.16,
+   "chg": -0.13587433587433598,
+   "pp_diff": -0.29,
+   "is_rate": true,
+   "dir": "down"
+  },
+  {
+   "key": "interaction_rate",
+   "label": "观看→互动率",
+   "unit": "%",
+   "cur": 39.35,
+   "prev": 13.26,
+   "chg": 1.9672259718713472,
+   "pp_diff": 26.09,
+   "is_rate": true,
+   "dir": "up"
+  },
+  {
+   "key": "product_ctr",
+   "label": "商品点击率",
+   "unit": "%",
+   "cur": 4.81,
+   "prev": 5.11,
+   "chg": -0.05923651582117568,
+   "pp_diff": -0.3,
+   "is_rate": true,
+   "dir": "down"
+  },
+  {
+   "key": "click_cvr",
+   "label": "点击→成交转化率",
+   "unit": "%",
+   "cur": 3.1,
+   "prev": 2.83,
+   "chg": 0.09346322179867292,
+   "pp_diff": 0.26,
+   "is_rate": true,
+   "dir": "up"
+  },
+  {
+   "key": "new_follower_rate",
+   "label": "涨粉率",
+   "unit": "%",
+   "cur": 0.44,
+   "prev": 0.38,
+   "chg": 0.13348946135831372,
+   "pp_diff": 0.05,
+   "is_rate": true,
+   "dir": "up"
+  },
+  {
+   "key": "gpm",
+   "label": "GPM",
+   "unit": "元",
+   "cur": 3564.0,
+   "prev": 3164.0,
+   "chg": 0.12652278709975293,
+   "pp_diff": 400.0,
+   "is_rate": true,
+   "dir": "up"
+  },
+  {
+   "key": "uv_value",
+   "label": "UV 价值",
+   "unit": "元",
+   "cur": 3.56,
+   "prev": 3.16,
+   "chg": 0.12652287922158048,
+   "pp_diff": 0.4,
+   "is_rate": true,
+   "dir": "up"
+  },
+  {
+   "key": "aov",
+   "label": "客单价",
+   "unit": "元",
+   "cur": 272.74,
+   "prev": 255.06,
+   "chg": 0.06933588263012841,
+   "pp_diff": 17.68,
+   "is_rate": true,
+   "dir": "up"
+  },
+  {
+   "key": "qianchuan_roi",
+   "label": "千川 ROI",
+   "unit": "倍",
+   "cur": 25.68,
+   "prev": 28.09,
+   "chg": -0.08580505288195675,
+   "pp_diff": -2.41,
+   "is_rate": true,
+   "dir": "down"
+  }
+ ],
+ "rules": [
+  {
+   "key": "exposure_view_rate",
+   "label": "曝光→观看率",
+   "status": "low",
+   "unit": "%",
+   "value": 1.8704,
+   "value_disp": "1.87%",
+   "range": "≥ 3.5%",
+   "why": "直播间曝光后愿意点进来的人占比。低于 3.5% 说明封面/标题/贴片没吸引力，平台判定「推了没人看」直接收量。"
+  },
+  {
+   "key": "interaction_rate",
+   "label": "观看→互动率",
+   "status": "ok",
+   "unit": "%",
+   "value": 39.3469,
+   "value_disp": "39.35%",
+   "range": "≥ 5%",
+   "why": "进来的人愿不愿意说话（评论/点赞/加团/停留）。低于 5% 会被判低质直播间，进入「推荐—无互动—少推荐」负循环；已剔除口径异常的渠道。"
+  },
+  {
+   "key": "product_ctr",
+   "label": "商品点击率",
+   "status": "ok",
+   "unit": "%",
+   "value": 4.8105,
+   "value_disp": "4.81%",
+   "range": "4 ~ 25%",
+   "why": "商品卡曝光后被点开的比例。低于 4% 通常是排品顺序/讲解节奏问题：主推品没在前 30 分钟曝光。"
+  },
+  {
+   "key": "click_cvr",
+   "label": "点击→成交转化率",
+   "status": "ok",
+   "unit": "%",
+   "value": 3.098,
+   "value_disp": "3.10%",
+   "range": "1.5 ~ 10%",
+   "why": "点开商品的人最终下单的比例。低于 1.5% 要看价格力、库存、运费险、支付引导。"
+  },
+  {
+   "key": "new_follower_rate",
+   "label": "涨粉率",
+   "status": "ok",
+   "unit": "%",
+   "value": 0.4356,
+   "value_disp": "0.44%",
+   "range": "0.2 ~ 3%",
+   "why": "观看人数转化成粉丝的比例。涨粉是平台判断「值得持续分发」的正反馈，低于 0.2% 说明没有引导关注动作。"
+  },
+  {
+   "key": "gpm",
+   "label": "GPM（千次观看成交额）",
+   "status": "ok",
+   "unit": "元",
+   "value": 3564.0296,
+   "value_disp": "3,564 元",
+   "range": "≥ 2000 元",
+   "why": "每 1000 次观看带来的支付金额，平台最核心的分发指标。本店客单价 157~694 元，品类基线取 2000 元；GPM 高就继续给量，掉就收量。"
+  },
+  {
+   "key": "qianchuan_roi",
+   "label": "千川投放 ROI",
+   "status": "ok",
+   "unit": "倍",
+   "value": 25.6818,
+   "value_disp": "25.68 倍",
+   "range": "≥ 10 倍",
+   "why": "支付金额 ÷ 千川消耗。低于 10 倍说明付费流量买贵了，要继续放量必须先优化转化率或出价。"
+  }
+ ],
+ "channels": [
+  {
+   "name": "推荐feed",
+   "impressions": 72475.0,
+   "views": 2913.0,
+   "interactions": 1794.0,
+   "new_followers": 8.0,
+   "product_impressions": 13827.0,
+   "product_clicks": 904.0,
+   "paid_orders": 8.0,
+   "paid_amount": 1944.0,
+   "evr": 4.02,
+   "ctr": 6.54,
+   "cvr": 0.88,
+   "gpm": 667,
+   "share": 29.51,
+   "prev_views": 3724.0,
+   "chg": -0.21777658431793767,
+   "anomaly": false,
+   "suspect": true,
+   "interaction_ratio": 61.59
+  },
+  {
+   "name": "搜索",
+   "impressions": 24140.0,
+   "views": 2633.0,
+   "interactions": 1283.0,
+   "new_followers": 12.0,
+   "product_impressions": 33983.0,
+   "product_clicks": 1438.0,
+   "paid_orders": 44.0,
+   "paid_amount": 14067.3,
+   "evr": 10.91,
+   "ctr": 4.23,
+   "cvr": 3.06,
+   "gpm": 5343,
+   "share": 26.67,
+   "prev_views": 2966.0,
+   "chg": -0.11227242076871202,
+   "anomaly": false,
+   "suspect": false,
+   "interaction_ratio": 48.73
+  },
+  {
+   "name": "其他",
+   "impressions": 291688.0,
+   "views": 1669.0,
+   "interactions": 220.0,
+   "new_followers": 15.0,
+   "product_impressions": 16189.0,
+   "product_clicks": 643.0,
+   "paid_orders": 31.0,
+   "paid_amount": 7149.39,
+   "evr": 0.57,
+   "ctr": 3.97,
+   "cvr": 4.82,
+   "gpm": 4284,
+   "share": 16.91,
+   "prev_views": 1775.0,
+   "chg": -0.05971830985915494,
+   "anomaly": false,
+   "suspect": false,
+   "interaction_ratio": 13.18
+  },
+  {
+   "name": "短视频引流",
+   "impressions": 51972.0,
+   "views": 1051.0,
+   "interactions": 90.0,
+   "new_followers": 3.0,
+   "product_impressions": 7673.0,
+   "product_clicks": 701.0,
+   "paid_orders": 25.0,
+   "paid_amount": 3138.8,
+   "evr": 2.02,
+   "ctr": 9.14,
+   "cvr": 3.57,
+   "gpm": 2986,
+   "share": 10.65,
+   "prev_views": 1261.0,
+   "chg": -0.1665344964314036,
+   "anomaly": false,
+   "suspect": false,
+   "interaction_ratio": 8.56
+  },
+  {
+   "name": "关注",
+   "impressions": 51038.0,
+   "views": 751.0,
+   "interactions": 4414.0,
+   "new_followers": 1.0,
+   "product_impressions": 5435.0,
+   "product_clicks": 99.0,
+   "paid_orders": 6.0,
+   "paid_amount": 2134.0,
+   "evr": 1.47,
+   "ctr": 1.82,
+   "cvr": 6.06,
+   "gpm": 2842,
+   "share": 7.61,
+   "prev_views": 743.0,
+   "chg": 0.010767160161507361,
+   "anomaly": true,
+   "suspect": false,
+   "interaction_ratio": 587.75
+  },
+  {
+   "name": "个人主页&店铺&橱窗",
+   "impressions": 15038.0,
+   "views": 363.0,
+   "interactions": 2955.0,
+   "new_followers": 1.0,
+   "product_impressions": 6014.0,
+   "product_clicks": 183.0,
+   "paid_orders": 6.0,
+   "paid_amount": 1623.51,
+   "evr": 2.41,
+   "ctr": 3.04,
+   "cvr": 3.28,
+   "gpm": 4472,
+   "share": 3.68,
+   "prev_views": 370.0,
+   "chg": -0.018918918918918948,
+   "anomaly": true,
+   "suspect": false,
+   "interaction_ratio": 814.05
+  },
+  {
+   "name": "抖音商城推荐",
+   "impressions": 15015.0,
+   "views": 301.0,
+   "interactions": 19.0,
+   "new_followers": 3.0,
+   "product_impressions": 2280.0,
+   "product_clicks": 179.0,
+   "paid_orders": 9.0,
+   "paid_amount": 5127.1,
+   "evr": 2.0,
+   "ctr": 7.85,
+   "cvr": 5.03,
+   "gpm": 17034,
+   "share": 3.05,
+   "prev_views": 362.0,
+   "chg": -0.16850828729281764,
+   "anomaly": false,
+   "suspect": false,
+   "interaction_ratio": 6.31
+  },
+  {
+   "name": "直播广场",
+   "impressions": 3892.0,
+   "views": 133.0,
+   "interactions": 34.0,
+   "new_followers": 0.0,
+   "product_impressions": 804.0,
+   "product_clicks": 5.0,
+   "paid_orders": 0.0,
+   "paid_amount": 0.0,
+   "evr": 3.42,
+   "ctr": 0.62,
+   "cvr": 0.0,
+   "gpm": 0,
+   "share": 1.35,
+   "prev_views": 170.0,
+   "chg": -0.21764705882352942,
+   "anomaly": false,
+   "suspect": false,
+   "interaction_ratio": 25.56
+  },
+  {
+   "name": "活动页",
+   "impressions": 21.0,
+   "views": 31.0,
+   "interactions": 0.0,
+   "new_followers": 0.0,
+   "product_impressions": 207.0,
+   "product_clicks": 8.0,
+   "paid_orders": 0.0,
+   "paid_amount": 0.0,
+   "evr": 147.62,
+   "ctr": 3.86,
+   "cvr": 0.0,
+   "gpm": 0,
+   "share": 0.31,
+   "prev_views": 44.0,
+   "chg": -0.2954545454545454,
+   "anomaly": false,
+   "suspect": false,
+   "interaction_ratio": 0.0
+  },
+  {
+   "name": "头条西瓜",
+   "impressions": 1383.0,
+   "views": 14.0,
+   "interactions": 0.0,
+   "new_followers": 0.0,
+   "product_impressions": 135.0,
+   "product_clicks": 3.0,
+   "paid_orders": 0.0,
+   "paid_amount": 0.0,
+   "evr": 1.01,
+   "ctr": 2.22,
+   "cvr": 0.0,
+   "gpm": 0,
+   "share": 0.14,
+   "prev_views": 21.0,
+   "chg": -0.33333333333333337,
+   "anomaly": false,
+   "suspect": false,
+   "interaction_ratio": 0.0
+  },
+  {
+   "name": "直播推荐-其他推荐场景",
+   "impressions": 918.0,
+   "views": 13.0,
+   "interactions": 6.0,
+   "new_followers": 0.0,
+   "product_impressions": 13.0,
+   "product_clicks": 1.0,
+   "paid_orders": 0.0,
+   "paid_amount": 0.0,
+   "evr": 1.42,
+   "ctr": 7.69,
+   "cvr": 0.0,
+   "gpm": 0,
+   "share": 0.13,
+   "prev_views": 11.0,
+   "chg": 0.18181818181818188,
+   "anomaly": false,
+   "suspect": false,
+   "interaction_ratio": 46.15
+  },
+  {
+   "name": "同城",
+   "impressions": 230.0,
+   "views": 0.0,
+   "interactions": 0.0,
+   "new_followers": 0.0,
+   "product_impressions": 0.0,
+   "product_clicks": 0.0,
+   "paid_orders": 0.0,
+   "paid_amount": 0.0,
+   "evr": 0.0,
+   "ctr": null,
+   "cvr": null,
+   "gpm": null,
+   "share": 0.0,
+   "prev_views": 1.0,
+   "chg": -1.0,
+   "anomaly": false,
+   "suspect": false,
+   "interaction_ratio": null
+  }
+ ],
+ "room_compare": [
+  {
+   "name": "小米官方手环直播间",
+   "views": 32819.0,
+   "impressions": 707604.0,
+   "view_share": 49.9,
+   "paid_amount": 132789.2,
+   "paid_orders": 408.0,
+   "evr": 4.64,
+   "ctr": 7.79,
+   "cvr": 2.1,
+   "gpm": 4046,
+   "aov": 325,
+   "roi": 26.632838,
+   "uv_value": 4.0461,
+   "interaction_rate": 19.33,
+   "new_follower_rate": 0.41,
+   "anomaly_channels": [],
+   "suspect_channels": [
+    "关注"
+   ],
+   "vs_peer_gpm": 1.14
+  },
+  {
+   "name": "小米数码旗舰店",
+   "views": 9872.0,
+   "impressions": 527810.0,
+   "view_share": 15.01,
+   "paid_amount": 35184.1,
+   "paid_orders": 129.0,
+   "evr": 1.87,
+   "ctr": 4.81,
+   "cvr": 3.1,
+   "gpm": 3564,
+   "aov": 273,
+   "roi": 25.681825,
+   "uv_value": 3.564,
+   "interaction_rate": 39.35,
+   "new_follower_rate": 0.44,
+   "anomaly_channels": [
+    "关注",
+    "个人主页&店铺&橱窗"
+   ],
+   "suspect_channels": [
+    "推荐feed"
+   ],
+   "vs_peer_gpm": 1.0
+  },
+  {
+   "name": "小米官方手表",
+   "views": 9618.0,
+   "impressions": 319451.0,
+   "view_share": 14.62,
+   "paid_amount": 30425.47,
+   "paid_orders": 130.0,
+   "evr": 3.01,
+   "ctr": 5.14,
+   "cvr": 3.84,
+   "gpm": 3163,
+   "aov": 234,
+   "roi": 31.834463,
+   "uv_value": 3.1634,
+   "interaction_rate": 12.48,
+   "new_follower_rate": 0.26,
+   "anomaly_channels": [
+    "个人主页&店铺&橱窗"
+   ],
+   "suspect_channels": [],
+   "vs_peer_gpm": 0.89
+  },
+  {
+   "name": "小米官旗手表直播间",
+   "views": 4587.0,
+   "impressions": 121388.0,
+   "view_share": 6.97,
+   "paid_amount": 12186.2,
+   "paid_orders": 130.0,
+   "evr": 3.78,
+   "ctr": 6.79,
+   "cvr": 6.3,
+   "gpm": 2657,
+   "aov": 94,
+   "roi": 25.847244,
+   "uv_value": 2.6567,
+   "interaction_rate": 37.39,
+   "new_follower_rate": 0.11,
+   "anomaly_channels": [
+    "直播广场",
+    "个人主页&店铺&橱窗"
+   ],
+   "suspect_channels": [
+    "短视频引流",
+    "关注",
+    "搜索"
+   ],
+   "vs_peer_gpm": 0.75
+  },
+  {
+   "name": "小米智能设备旗舰店直播间",
+   "views": 4552.0,
+   "impressions": 51401.0,
+   "view_share": 6.92,
+   "paid_amount": 21068.98,
+   "paid_orders": 114.0,
+   "evr": 8.86,
+   "ctr": 4.28,
+   "cvr": 5.7,
+   "gpm": 4629,
+   "aov": 185,
+   "roi": 28.881794,
+   "uv_value": 4.6285,
+   "interaction_rate": 21.52,
+   "new_follower_rate": 0.64,
+   "anomaly_channels": [
+    "个人主页&店铺&橱窗"
+   ],
+   "suspect_channels": [],
+   "vs_peer_gpm": 1.3
+  },
+  {
+   "name": "小米官方耳机直播间",
+   "views": 2373.0,
+   "impressions": 69569.0,
+   "view_share": 3.61,
+   "paid_amount": 3922.0,
+   "paid_orders": 7.0,
+   "evr": 3.41,
+   "ctr": 5.38,
+   "cvr": 0.81,
+   "gpm": 1653,
+   "aov": 560,
+   "roi": 14.345806,
+   "uv_value": 1.6528,
+   "interaction_rate": 27.86,
+   "new_follower_rate": 0.13,
+   "anomaly_channels": [
+    "个人主页&店铺&橱窗"
+   ],
+   "suspect_channels": [
+    "其他"
+   ],
+   "vs_peer_gpm": 0.46
+  },
+  {
+   "name": "小米ai眼镜官方直播间",
+   "views": 1947.0,
+   "impressions": 78435.0,
+   "view_share": 2.96,
+   "paid_amount": 9328.0,
+   "paid_orders": 585.0,
+   "evr": 2.48,
+   "ctr": 7.05,
+   "cvr": 100.34,
+   "gpm": 4791,
+   "aov": 16,
+   "roi": 80.441532,
+   "uv_value": 4.791,
+   "interaction_rate": 4.78,
+   "new_follower_rate": 0.15,
+   "anomaly_channels": [],
+   "suspect_channels": [],
+   "vs_peer_gpm": 1.34
+  }
+ ],
+ "peer_benchmark": [
+  {
+   "key": "gpm",
+   "label": "GPM（元/千次观看）",
+   "unit": "元",
+   "decimals": 0,
+   "median": 3564,
+   "best": {
+    "name": "小米ai眼镜官方直播间",
+    "value": 4791
+   },
+   "worst": {
+    "name": "小米官方耳机直播间",
+    "value": 1653
+   }
+  },
+  {
+   "key": "aov",
+   "label": "客单价（元/单）",
+   "unit": "元",
+   "decimals": 0,
+   "median": 234,
+   "best": {
+    "name": "小米官方耳机直播间",
+    "value": 560
+   },
+   "worst": {
+    "name": "小米ai眼镜官方直播间",
+    "value": 16
+   }
+  },
+  {
+   "key": "uv_value",
+   "label": "UV 价值（元/次观看）",
+   "unit": "元",
+   "decimals": 2,
+   "median": 3.56,
+   "best": {
+    "name": "小米ai眼镜官方直播间",
+    "value": 4.79
+   },
+   "worst": {
+    "name": "小米官方耳机直播间",
+    "value": 1.65
+   }
+  },
+  {
+   "key": "evr",
+   "label": "曝光→观看率",
+   "unit": "%",
+   "decimals": 2,
+   "median": 3.41,
+   "best": {
+    "name": "小米智能设备旗舰店直播间",
+    "value": 8.86
+   },
+   "worst": {
+    "name": "小米数码旗舰店",
+    "value": 1.87
+   }
+  },
+  {
+   "key": "interaction_rate",
+   "label": "观看→互动率",
+   "unit": "%",
+   "decimals": 2,
+   "median": 21.52,
+   "best": {
+    "name": "小米数码旗舰店",
+    "value": 39.35
+   },
+   "worst": {
+    "name": "小米ai眼镜官方直播间",
+    "value": 4.78
+   }
+  },
+  {
+   "key": "ctr",
+   "label": "商品点击率",
+   "unit": "%",
+   "decimals": 2,
+   "median": 5.38,
+   "best": {
+    "name": "小米官方手环直播间",
+    "value": 7.79
+   },
+   "worst": {
+    "name": "小米智能设备旗舰店直播间",
+    "value": 4.28
+   }
+  },
+  {
+   "key": "cvr",
+   "label": "点击→成交转化率",
+   "unit": "%",
+   "decimals": 2,
+   "median": 3.84,
+   "best": {
+    "name": "小米ai眼镜官方直播间",
+    "value": 100.34
+   },
+   "worst": {
+    "name": "小米官方耳机直播间",
+    "value": 0.81
+   }
+  },
+  {
+   "key": "new_follower_rate",
+   "label": "涨粉率",
+   "unit": "%",
+   "decimals": 2,
+   "median": 0.26,
+   "best": {
+    "name": "小米智能设备旗舰店直播间",
+    "value": 0.64
+   },
+   "worst": {
+    "name": "小米官旗手表直播间",
+    "value": 0.11
+   }
+  },
+  {
+   "key": "roi",
+   "label": "千川投放 ROI（倍）",
+   "unit": "倍",
+   "decimals": 2,
+   "median": 26.63,
+   "best": {
+    "name": "小米ai眼镜官方直播间",
+    "value": 80.44
+   },
+   "worst": {
+    "name": "小米官方耳机直播间",
+    "value": 14.35
+   }
+  }
+ ],
+ "insights": {
+  "headline": [
+   "观看 9,872 次（前一日 11,448，-13.8%）"
+  ],
+  "data": [
+   "直播间曝光次数 527,810 次，前一日 528,893，↓ 0.2%",
+   "商品点击次数 4,164 次，前一日 5,012，↓ 16.9%",
+   "成交订单数 129 单，前一日 142，↓ 9.2%",
+   "用户支付金额 35,184 元，前一日 36,219，↓ 2.9%",
+   "曝光→观看率 1.87%（前一日 2.16%，-0.29pp）",
+   "观看→互动率 39.35%（前一日 13.26%，+26.09pp）",
+   "商品点击率 4.81%（前一日 5.11%，-0.30pp）",
+   "点击→成交转化率 3.10%（前一日 2.83%，+0.26pp）",
+   "渠道结构：推荐feed 贡献观看 2,913 次（占 29.5%），共 12 个入口",
+   "渠道里 关注 涨得最猛（观看 +1.1%）；推荐feed 掉得最多（-21.8%）",
+   "ℹ️ 渠道「关注、个人主页&店铺&橱窗」在部分直播间内口径异常（互动次数 ÷ 观看次数 ≥ 250%），对应房间的这些渠道已从互动率合算中剔除；被剔除的互动数占全场 68.1%，若占比过高请找平台核对两列口径。"
+  ],
+  "rules": [
+   "✅ 达标：观看→互动率 39.35%（平台参考 ≥ 5%）、商品点击率 4.81%（平台参考 4 ~ 25%）、点击→成交转化率 3.10%（平台参考 1.5 ~ 10%）、涨粉率 0.44%（平台参考 0.2 ~ 3%）、GPM（千次观看成交额） 3,564 元（平台参考 ≥ 2000 元）、千川投放 ROI 25.68 倍（平台参考 ≥ 10 倍）",
+   "⚠️ 曝光→观看率 1.87%，低于平台参考区间 ≥ 3.5%。直播间曝光后愿意点进来的人占比。低于 3.5% 说明封面/标题/贴片没吸引力，平台判定「推了没人看」直接收量。"
+  ],
+  "actions": [
+   "**封面/标题**：曝光进不来人是推荐位素材问题。今天换 2 组封面（产品特写 + 价格钩子），标题带「今晚 8 点直降」，隔天对比曝光→观看率。"
+  ]
+ }
+}
